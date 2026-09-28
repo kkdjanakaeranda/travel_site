@@ -121,14 +121,15 @@ export const bookingService = {
     }
   },
 
-  async getUserBookings(userId: string): Promise<Booking[]> {
+  async getUserBookings(userId?: string): Promise<Booking[]> {
+    if (!userId) return [];
     try {
       const bookings = await apiClient.get<Booking[]>("/bookings/my-bookings");
-      if (bookings && bookings.length > 0) return bookings;
-      return getStoredBookings();
+      if (bookings && bookings.length > 0) return bookings.filter((b) => b.userId === userId);
+      return getStoredBookings().filter((b) => b.userId === userId);
     } catch {
       const all = getStoredBookings();
-      return all.filter((b) => b.userId === userId || !b.userId || userId === "user-1");
+      return all.filter((b) => b.userId === userId);
     }
   },
 

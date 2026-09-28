@@ -133,7 +133,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenSearch }) => {
 
             {/* Wishlist Icon */}
             <Link
-              to="/dashboard/wishlist"
+              to="/wishlist"
               aria-label="View saved wishlist"
               className={cn(
                 "relative p-2 rounded-full transition-colors focus-visible:outline-none min-h-[44px] min-w-[44px] flex items-center justify-center",
@@ -269,12 +269,57 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenSearch }) => {
                   Plan Your Custom Trip
                 </Button>
               </Link>
-              {!isAuthenticated && (
-                <Link to="/login">
-                  <Button variant="outline" className="w-full justify-center">
-                    Sign In to Account
-                  </Button>
-                </Link>
+              {isAuthenticated && user ? (
+                <div className="pt-3 border-t border-slate-100 space-y-2">
+                  <div className="flex items-center gap-3 px-3 py-2 bg-slate-50 rounded-xl">
+                    <img
+                      src={user.avatar || `https://api.dicebear.com/7.x/avataaars/svg?seed=${encodeURIComponent(user.name)}`}
+                      alt={user.name}
+                      className="w-9 h-9 rounded-full object-cover border border-[#0F766E]"
+                    />
+                    <div className="overflow-hidden">
+                      <p className="text-xs font-bold text-slate-900 truncate">{user.name}</p>
+                      <p className="text-[11px] text-slate-500 truncate">{user.email}</p>
+                    </div>
+                  </div>
+                  <Link
+                    to="/dashboard"
+                    className="flex items-center gap-2 px-3 py-2 text-xs font-medium rounded-xl hover:bg-slate-50 text-slate-700"
+                  >
+                    <Compass className="w-4 h-4 text-[#0F766E]" /> Dashboard Overview
+                  </Link>
+                  <Link
+                    to="/dashboard/bookings"
+                    className="flex items-center gap-2 px-3 py-2 text-xs font-medium rounded-xl hover:bg-slate-50 text-slate-700"
+                  >
+                    <Calendar className="w-4 h-4 text-[#0284C7]" /> My Bookings
+                  </Link>
+                  <Link
+                    to="/wishlist"
+                    className="flex items-center gap-2 px-3 py-2 text-xs font-medium rounded-xl hover:bg-slate-50 text-slate-700"
+                  >
+                    <Heart className="w-4 h-4 text-rose-500" /> Saved Wishlist
+                  </Link>
+                  <button
+                    onClick={handleLogout}
+                    className="w-full flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-bold text-rose-600 rounded-xl bg-rose-50 hover:bg-rose-100 transition-colors"
+                  >
+                    <LogOut className="w-4 h-4" /> Sign Out
+                  </button>
+                </div>
+              ) : (
+                <div className="flex flex-col gap-2 pt-2">
+                  <Link to="/login">
+                    <Button variant="primary" className="w-full justify-center">
+                      Sign In to Account
+                    </Button>
+                  </Link>
+                  <Link to="/register">
+                    <Button variant="outline" className="w-full justify-center">
+                      Create an Account
+                    </Button>
+                  </Link>
+                </div>
               )}
             </div>
           </nav>

@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
-import { Search, X, MapPin, Compass, Activity, ArrowRight } from "lucide-react";
+import { Search, X, MapPin, Compass, Activity, Hotel, BookOpen, ArrowRight } from "lucide-react";
 import { searchService, GlobalSearchResults } from "../../services/searchService";
 import { formatPrice } from "../../utils/formatters";
 
@@ -147,6 +147,84 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose }) => 
                         <div>
                           <p className="text-xs font-bold text-slate-900 group-hover:text-[#0284C7]">{d.name}</p>
                           <p className="text-[11px] text-slate-500">{d.country} • {d.tourCount} tours</p>
+                        </div>
+                      </Link>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {results.activities.length > 0 && (
+                <div>
+                  <h4 className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2.5 flex items-center gap-1.5">
+                    <Activity className="w-3.5 h-3.5 text-[#F59E0B]" /> Activities ({results.activities.length})
+                  </h4>
+                  <div className="space-y-2">
+                    {results.activities.map((a) => (
+                      <Link
+                        key={a.id}
+                        to="/activities"
+                        onClick={onClose}
+                        className="flex items-center justify-between p-2.5 rounded-2xl hover:bg-slate-50 transition-colors group"
+                      >
+                        <div className="flex items-center gap-3">
+                          <img src={a.image} alt={a.name} className="w-10 h-10 rounded-xl object-cover" />
+                          <div>
+                            <p className="text-xs font-bold text-slate-900 group-hover:text-[#F59E0B] transition-colors">{a.name}</p>
+                            <p className="text-[11px] text-slate-500">{a.location} • {a.duration}</p>
+                          </div>
+                        </div>
+                        <span className="text-xs font-bold text-[#0F766E]">{formatPrice(a.price)}</span>
+                      </Link>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {results.hotels.length > 0 && (
+                <div>
+                  <h4 className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2.5 flex items-center gap-1.5">
+                    <Hotel className="w-3.5 h-3.5 text-[#0F766E]" /> Boutique Stays ({results.hotels.length})
+                  </h4>
+                  <div className="space-y-2">
+                    {results.hotels.map((h) => (
+                      <Link
+                        key={h.id}
+                        to="/hotels"
+                        onClick={onClose}
+                        className="flex items-center justify-between p-2.5 rounded-2xl hover:bg-slate-50 transition-colors group"
+                      >
+                        <div className="flex items-center gap-3">
+                          <img src={h.image} alt={h.name} className="w-10 h-10 rounded-xl object-cover" />
+                          <div>
+                            <p className="text-xs font-bold text-slate-900 group-hover:text-[#0F766E] transition-colors">{h.name}</p>
+                            <p className="text-[11px] text-slate-500">{h.location} • {h.type}</p>
+                          </div>
+                        </div>
+                        <span className="text-xs font-bold text-[#0F766E]">{formatPrice(h.pricePerNight)}/night</span>
+                      </Link>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {results.blogs.length > 0 && (
+                <div>
+                  <h4 className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2.5 flex items-center gap-1.5">
+                    <BookOpen className="w-3.5 h-3.5 text-slate-600" /> Articles & Guides ({results.blogs.length})
+                  </h4>
+                  <div className="space-y-2">
+                    {results.blogs.map((b) => (
+                      <Link
+                        key={b.id}
+                        to={`/blog/${b.slug}`}
+                        onClick={onClose}
+                        className="flex items-center gap-3 p-2.5 rounded-2xl hover:bg-slate-50 transition-colors group"
+                      >
+                        <img src={b.image} alt={b.title} className="w-10 h-10 rounded-xl object-cover" />
+                        <div className="overflow-hidden">
+                          <p className="text-xs font-bold text-slate-900 group-hover:text-[#0F766E] truncate">{b.title}</p>
+                          <p className="text-[11px] text-slate-500">{b.category} • {b.readTime}</p>
                         </div>
                       </Link>
                     ))}

@@ -10,13 +10,25 @@ export const DashboardProfile: React.FC = () => {
   const { addToast } = useToastStore();
 
   const [formData, setFormData] = useState({
-    name: user?.name || "Alexander Wright",
-    email: user?.email || "alexander@example.com",
-    phone: user?.phone || "+1 (555) 234-5678",
-    country: user?.country || "United States",
-    bio: user?.bio || "Passionate photographer, wildlife seeker, and avid explorer of coastal and mountain realms.",
+    name: user?.name || "",
+    email: user?.email || "",
+    phone: user?.phone || "",
+    country: user?.country || "",
+    bio: user?.bio || "",
   });
   const [saving, setSaving] = useState(false);
+
+  React.useEffect(() => {
+    if (user) {
+      setFormData({
+        name: user.name || "",
+        email: user.email || "",
+        phone: user.phone || "",
+        country: user.country || "",
+        bio: user.bio || "",
+      });
+    }
+  }, [user]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();

@@ -44,17 +44,30 @@ export const Booking: React.FC = () => {
   const { addToast } = useToastStore();
   const navigate = useNavigate();
 
-  const { register, handleSubmit, formState: { errors }, getValues } = useForm<TravellerFormData>({
+  const { register, handleSubmit, formState: { errors }, getValues, reset } = useForm<TravellerFormData>({
     resolver: zodResolver(travellerSchema),
     defaultValues: {
-      firstName: user?.name?.split(" ")[0] || "Alexander",
-      lastName: user?.name?.split(" ")[1] || "Wright",
-      email: user?.email || "alexander@example.com",
-      phone: user?.phone || "+1 (555) 234-5678",
-      country: user?.country || "United States",
+      firstName: user?.name ? user.name.split(" ")[0] : "",
+      lastName: user?.name ? user.name.split(" ").slice(1).join(" ") : "",
+      email: user?.email || "",
+      phone: user?.phone || "",
+      country: user?.country || "",
       specialRequests: "",
     },
   });
+
+  useEffect(() => {
+    if (user) {
+      reset({
+        firstName: user.name ? user.name.split(" ")[0] : "",
+        lastName: user.name ? user.name.split(" ").slice(1).join(" ") : "",
+        email: user.email || "",
+        phone: user.phone || "",
+        country: user.country || "",
+        specialRequests: getValues("specialRequests") || "",
+      });
+    }
+  }, [user, reset]);
 
   useEffect(() => {
     updateSEO("Secure Checkout & Booking | WanderLuxe", "Confirm your journey departure and guest details.");
@@ -98,7 +111,7 @@ export const Booking: React.FC = () => {
 
     try {
       const newBooking = await bookingService.createBooking({
-        userId: user?.id || "user-1",
+        userId: user?.id || ("guest-" + Date.now()),
         tourId: tour.id,
         tourTitle: tour.title,
         tourImage: tour.images[0],

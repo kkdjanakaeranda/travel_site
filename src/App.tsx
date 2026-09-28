@@ -18,6 +18,7 @@ import { Contact } from "./pages/Contact";
 import { Booking } from "./pages/Booking";
 import { BookingSuccess } from "./pages/BookingSuccess";
 import { TripPlanner } from "./pages/TripPlanner";
+import { Wishlist } from "./pages/Wishlist";
 
 // Auth & Dashboard Pages
 import { Login } from "./pages/auth/Login";
@@ -29,6 +30,7 @@ import { DashboardWishlist } from "./pages/dashboard/DashboardWishlist";
 import { DashboardProfile } from "./pages/dashboard/DashboardProfile";
 import { DashboardSettings } from "./pages/dashboard/DashboardSettings";
 import { NotFound } from "./pages/NotFound";
+import { ProtectedRoute } from "./components/common/ProtectedRoute";
 import { useAuthStore } from "./stores/useAuthStore";
 
 export function App() {
@@ -59,6 +61,7 @@ export function App() {
           <Route path="/booking/:tourId" element={<Booking />} />
           <Route path="/booking/success" element={<BookingSuccess />} />
           <Route path="/trip-planner" element={<TripPlanner />} />
+          <Route path="/wishlist" element={<Wishlist />} />
 
           {/* Authentication Routes */}
           <Route path="/login" element={<Login />} />
@@ -66,7 +69,14 @@ export function App() {
           <Route path="/forgot-password" element={<ForgotPassword />} />
 
           {/* Protected / User Dashboard Routes */}
-          <Route path="/dashboard" element={<DashboardLayout />}>
+          <Route
+            path="/dashboard"
+            element={
+              <ProtectedRoute>
+                <DashboardLayout />
+              </ProtectedRoute>
+            }
+          >
             <Route index element={<DashboardOverview />} />
             <Route path="bookings" element={<DashboardBookings />} />
             <Route path="wishlist" element={<DashboardWishlist />} />

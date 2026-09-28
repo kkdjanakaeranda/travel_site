@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { Calendar, MapPin, Plus, Trash2, Clock, Download, Compass } from "lucide-react";
 import { useTripPlannerStore } from "../stores/useTripPlannerStore";
 import { Button } from "../components/common/Button";
@@ -8,6 +8,9 @@ import { useToastStore } from "../stores/useToastStore";
 import { updateSEO } from "../utils/seo";
 
 export const TripPlanner: React.FC = () => {
+  const location = useLocation();
+  const isDashboard = location.pathname.startsWith("/dashboard");
+
   const { plan, addDay, removeDay, addItemToDay, removeItemFromDay } = useTripPlannerStore();
   const [activeDay, setActiveDay] = useState(1);
   const [newItemTitle, setNewItemTitle] = useState("");
@@ -41,24 +44,15 @@ export const TripPlanner: React.FC = () => {
     0
   );
 
-  return (
-    <div className="pt-24 pb-20 min-h-screen bg-[#F8FAFC]">
-      <div className="bg-[#0F172A] text-white py-14 mb-10">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center max-w-3xl">
-          <span className="text-xs font-bold uppercase tracking-widest text-[#0F766E] bg-teal-950/60 px-3.5 py-1 rounded-full border border-teal-800 inline-block mb-3">
-            Interactive Journey Builder
-          </span>
-          <h1 className="text-3xl sm:text-5xl font-extrabold font-display tracking-tight text-white mb-3">
-            Build Your Bespoke Itinerary
-          </h1>
-          <p className="text-slate-300 text-sm sm:text-base">
-            Select destinations, arrange day-by-day activities, and calculate estimated investments.
-          </p>
+  const plannerContent = (
+    <div className={isDashboard ? "space-y-6" : "max-w-7xl mx-auto px-4 sm:px-6 lg:px-8"}>
+      {isDashboard && (
+        <div>
+          <h2 className="text-xl font-bold font-display text-slate-900">Custom Trip Planner</h2>
+          <p className="text-xs text-slate-500">Design your day-by-day travel itinerary with live budget estimation.</p>
         </div>
-      </div>
-
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
+      )}
+      <div className={`grid grid-cols-1 ${isDashboard ? "xl:grid-cols-3" : "lg:grid-cols-3"} gap-8 items-start`}>
           <div className="lg:col-span-2 space-y-6">
             <div className="bg-white rounded-3xl p-6 border border-slate-200/80 shadow-soft-sm flex flex-wrap items-center justify-between gap-4">
               <div>
@@ -207,6 +201,28 @@ export const TripPlanner: React.FC = () => {
           </div>
         </div>
       </div>
+  );
+
+  if (isDashboard) {
+    return plannerContent;
+  }
+
+  return (
+    <div className="pt-24 pb-20 min-h-screen bg-[#F8FAFC]">
+      <div className="bg-[#0F172A] text-white py-14 mb-10">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center max-w-3xl">
+          <span className="text-xs font-bold uppercase tracking-widest text-[#0F766E] bg-teal-950/60 px-3.5 py-1 rounded-full border border-teal-800 inline-block mb-3">
+            Interactive Journey Builder
+          </span>
+          <h1 className="text-3xl sm:text-5xl font-extrabold font-display tracking-tight text-white mb-3">
+            Build Your Bespoke Itinerary
+          </h1>
+          <p className="text-slate-300 text-sm sm:text-base">
+            Select destinations, arrange day-by-day activities, and calculate estimated investments.
+          </p>
+        </div>
+      </div>
+      {plannerContent}
     </div>
   );
 };

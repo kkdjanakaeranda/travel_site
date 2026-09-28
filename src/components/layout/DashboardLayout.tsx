@@ -36,19 +36,19 @@ export const DashboardLayout: React.FC = () => {
       <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/80 shadow-soft-sm mb-8 flex flex-col sm:flex-row items-center justify-between gap-6">
         <div className="flex items-center gap-5 text-center sm:text-left">
           <img
-            src={user?.avatar || "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=200&q=80"}
+            src={user?.avatar || `https://api.dicebear.com/7.x/avataaars/svg?seed=${encodeURIComponent(user?.name || "Traveler")}`}
             alt={user?.name || "User profile"}
-            className="w-20 h-20 rounded-2xl object-cover border-4 border-teal-50 shadow-soft-sm"
+            className="w-20 h-20 rounded-2xl object-cover border-4 border-teal-50 shadow-soft-sm bg-slate-100"
           />
           <div>
             <div className="flex items-center gap-2 justify-center sm:justify-start">
-              <h1 className="text-2xl font-bold font-display text-slate-900">{user?.name || "Adventurer"}</h1>
-              <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-teal-50 text-[#0F766E] border border-teal-200">
-                Explorer
+              <h1 className="text-2xl font-bold font-display text-slate-900">{user?.name || "Traveler"}</h1>
+              <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-teal-50 text-[#0F766E] border border-teal-200 capitalize">
+                {user?.role || "Member"}
               </span>
             </div>
-            <p className="text-sm text-slate-500 mt-1">{user?.email || "wanderer@wanderluxe.com"}</p>
-            <p className="text-xs text-slate-400 mt-0.5">Member since {user?.joinedDate || "2025"}</p>
+            <p className="text-sm text-slate-500 mt-1">{user?.email}</p>
+            <p className="text-xs text-slate-400 mt-0.5">Member since {user?.joinedDate || "Recently Joined"}</p>
           </div>
         </div>
       </div>

@@ -5,11 +5,13 @@ import { Booking } from "../types";
 import { formatPrice } from "../utils/formatters";
 import { Button } from "../components/common/Button";
 import { useToastStore } from "../stores/useToastStore";
+import { useAuthStore } from "../stores/useAuthStore";
 
 export const BookingSuccess: React.FC = () => {
   const location = useLocation();
   const booking = (location.state as { booking?: Booking })?.booking;
   const { addToast } = useToastStore();
+  const { isAuthenticated } = useAuthStore();
 
   const handleDownload = () => {
     addToast("Confirmation receipt PDF downloaded!", "success");
@@ -65,12 +67,21 @@ export const BookingSuccess: React.FC = () => {
             <Button variant="outline" size="md" onClick={handleDownload} className="gap-2">
               <Download className="w-4 h-4" /> Download PDF Receipt
             </Button>
-            <Link to="/dashboard/bookings">
-              <Button variant="primary" size="md" className="gap-2">
-                <span>View In Dashboard</span>
-                <ArrowRight className="w-4 h-4" />
-              </Button>
-            </Link>
+            {isAuthenticated ? (
+              <Link to="/dashboard/bookings">
+                <Button variant="primary" size="md" className="gap-2">
+                  <span>View in My Bookings</span>
+                  <ArrowRight className="w-4 h-4" />
+                </Button>
+              </Link>
+            ) : (
+              <Link to="/register">
+                <Button variant="primary" size="md" className="gap-2">
+                  <span>Create Account to Track</span>
+                  <ArrowRight className="w-4 h-4" />
+                </Button>
+              </Link>
+            )}
             <Link to="/">
               <Button variant="ghost" size="md" className="gap-2">
                 <Home className="w-4 h-4" /> Back to Home

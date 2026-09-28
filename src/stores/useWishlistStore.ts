@@ -25,7 +25,7 @@ const STORAGE_KEY = "wanderluxe_wishlist";
 function loadSaved(): { tours: string[]; destinations: string[]; activities: string[]; hotels: string[] } {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return { tours: ["tour-1", "tour-2"], destinations: ["dest-1"], activities: ["act-1"], hotels: ["hotel-1"] };
+    if (!raw) return { tours: [], destinations: [], activities: [], hotels: [] };
     return JSON.parse(raw);
   } catch {
     return { tours: [], destinations: [], activities: [], hotels: [] };

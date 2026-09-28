@@ -18,7 +18,7 @@ export const DashboardBookings: React.FC = () => {
 
   const fetchBookings = async () => {
     setLoading(true);
-    const data = await bookingService.getUserBookings(user?.id || "user-1");
+    const data = user?.id ? await bookingService.getUserBookings(user.id) : [];
     setBookings(data);
     setLoading(false);
   };
