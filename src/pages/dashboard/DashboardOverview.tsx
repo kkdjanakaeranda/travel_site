@@ -24,6 +24,7 @@ export const DashboardOverview: React.FC = () => {
     fetch();
   }, [user]);
 
+  const destinationsCount = new Set(bookings.map((b) => b.location)).size;
   const upcomingBooking = bookings.find((b) => b.status === "Confirmed") || bookings[0];
 
   return (
@@ -70,8 +71,8 @@ export const DashboardOverview: React.FC = () => {
             <Compass className="w-6 h-6" />
           </div>
           <div>
-            <span className="text-2xl font-bold text-slate-900">4</span>
-            <p className="text-xs text-slate-500 font-medium">Countries Explored</p>
+            <span className="text-2xl font-bold text-slate-900">{destinationsCount}</span>
+            <p className="text-xs text-slate-500 font-medium">Destinations Booked</p>
           </div>
         </div>
       </div>

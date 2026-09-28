@@ -300,11 +300,19 @@ export const Booking: React.FC = () => {
                   <p className="text-xs text-teal-900"><strong>WanderLuxe Guarantee:</strong> Free cancellation up to 30 days prior with 100% refund.</p>
                 </div>
                 <div className="space-y-4">
-                  <Input label="Cardholder Name" defaultValue={getValues("firstName") + " " + getValues("lastName")} />
-                  <Input label="Card Number" defaultValue="4532 •••• •••• 8892" />
+                  <Input
+                    label="Cardholder Name"
+                    placeholder="Full name as printed on card"
+                    defaultValue={
+                      getValues("firstName") || getValues("lastName")
+                        ? `${getValues("firstName")} ${getValues("lastName")}`.trim()
+                        : ""
+                    }
+                  />
+                  <Input label="Card Number" placeholder="•••• •••• •••• ••••" maxLength={19} />
                   <div className="grid grid-cols-2 gap-4">
-                    <Input label="Expiry Date" defaultValue="08/28" />
-                    <Input label="CVC" defaultValue="382" />
+                    <Input label="Expiry Date" placeholder="MM / YY" maxLength={5} />
+                    <Input label="CVC" placeholder="CVC" maxLength={4} />
                   </div>
                 </div>
                 <div className="pt-6 flex items-center justify-between">

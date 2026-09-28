@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import { Compass, Lock, Mail, ArrowRight, Sparkles } from "lucide-react";
+import { Compass, Lock, Mail, ArrowRight } from "lucide-react";
 import { useAuthStore } from "../../stores/useAuthStore";
 import { useToastStore } from "../../stores/useToastStore";
 import { Input } from "../../components/common/Input";
@@ -39,12 +39,6 @@ export const Login: React.FC = () => {
     } finally {
       setLoading(false);
     }
-  };
-
-  const handleFillDemo = () => {
-    setEmail("alexander@example.com");
-    setPassword("password123");
-    addToast("Demo credentials filled!", "info");
   };
 
   return (
@@ -89,19 +83,6 @@ export const Login: React.FC = () => {
             <ArrowRight className="w-4 h-4 ml-2" />
           </Button>
         </form>
-
-        <div className="p-3 rounded-2xl bg-teal-50/70 border border-teal-100 flex items-center justify-between text-xs text-slate-700">
-          <div>
-            <strong className="text-teal-900">Demo Account:</strong> alexander@example.com
-          </div>
-          <button
-            type="button"
-            onClick={handleFillDemo}
-            className="text-xs font-bold text-[#0F766E] hover:underline flex items-center gap-1"
-          >
-            <Sparkles className="w-3.5 h-3.5" /> Auto Fill
-          </button>
-        </div>
 
         <p className="text-xs text-center text-slate-500">
           Don't have an account yet?{" "}

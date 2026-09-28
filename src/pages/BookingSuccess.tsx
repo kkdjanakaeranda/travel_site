@@ -17,6 +17,29 @@ export const BookingSuccess: React.FC = () => {
     addToast("Confirmation receipt PDF downloaded!", "success");
   };
 
+  if (!booking) {
+    return (
+      <div className="pt-28 pb-20 min-h-screen bg-[#F8FAFC] flex items-center justify-center px-4">
+        <div className="w-full max-w-md bg-white rounded-3xl p-8 border border-slate-200/80 shadow-soft-sm text-center space-y-4">
+          <h2 className="text-xl font-bold font-display text-slate-900">No Booking Found</h2>
+          <p className="text-xs text-slate-500">No recent reservation details were found in your current session.</p>
+          <div className="pt-2 flex flex-col gap-2">
+            <Link to="/tours">
+              <Button variant="primary" size="md" className="w-full justify-center">
+                Explore Available Tours
+              </Button>
+            </Link>
+            <Link to="/">
+              <Button variant="ghost" size="md" className="w-full justify-center">
+                Back to Home
+              </Button>
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="pt-24 pb-20 min-h-screen bg-[#F8FAFC]">
       <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -33,7 +56,7 @@ export const BookingSuccess: React.FC = () => {
               Your Expedition Is Booked!
             </h1>
             <p className="text-xs text-slate-400 mt-2">
-              Booking Ref: <span className="font-mono font-bold text-slate-800">{booking?.bookingNumber || "WL-2026-8841"}</span>
+              Booking Ref: <span className="font-mono font-bold text-slate-800">{booking.bookingNumber}</span>
             </p>
           </div>
 
@@ -44,21 +67,21 @@ export const BookingSuccess: React.FC = () => {
             <div className="space-y-2 text-xs sm:text-sm text-slate-600">
               <div className="flex justify-between">
                 <span className="text-slate-400">Expedition:</span>
-                <span className="font-bold text-slate-900">{booking?.tourTitle || "7-Day Sri Lanka Grand Adventure"}</span>
+                <span className="font-bold text-slate-900">{booking.tourTitle}</span>
               </div>
               <div className="flex justify-between">
                 <span className="text-slate-400">Departure Date:</span>
-                <span className="font-semibold text-slate-800">{booking?.travelDate || "2026-11-20"}</span>
+                <span className="font-semibold text-slate-800">{booking.travelDate}</span>
               </div>
               <div className="flex justify-between">
                 <span className="text-slate-400">Guests:</span>
                 <span className="font-semibold text-slate-800">
-                  {booking?.travellers.adults || 2} Adults {booking?.travellers.children ? `, ${booking.travellers.children} Children` : ""}
+                  {booking.travellers.adults} Adults {booking.travellers.children ? `, ${booking.travellers.children} Children` : ""}
                 </span>
               </div>
               <div className="flex justify-between pt-3 border-t border-slate-200">
                 <span className="font-bold text-slate-900">Total Investment Paid:</span>
-                <span className="text-lg font-bold text-[#0F766E]">{formatPrice(booking?.totalAmount || 2008)}</span>
+                <span className="text-lg font-bold text-[#0F766E]">{formatPrice(booking.totalAmount)}</span>
               </div>
             </div>
           </div>

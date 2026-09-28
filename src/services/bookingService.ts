@@ -3,72 +3,22 @@ import { apiClient } from "./apiClient";
 
 const STORAGE_KEY = "wanderluxe_user_bookings";
 
-const defaultBookings: Booking[] = [
-  {
-    id: "bkg-101",
-    bookingNumber: "WL-2026-8841",
-    userId: "user-1",
-    tourId: "tour-1",
-    tourTitle: "7-Day Sri Lanka Grand Adventure",
-    tourImage: "https://images.unsplash.com/photo-1588598198321-9735fd52455b?auto=format&fit=crop&w=800&q=80",
-    location: "Sigiriya, Kandy, Ella, Yala & Galle",
-    duration: "7 Days / 6 Nights",
-    travelDate: "2026-11-20",
-    bookingDate: "2026-09-15",
-    travellers: { adults: 2, children: 0 },
-    status: "Confirmed",
-    basePrice: 899,
-    addOns: [
-      { id: "addon-1", name: "Sunrise Hot Air Ballooning in Sigiriya", price: 210, description: "Float serenely above ancient jungle citadels at sunrise." },
-    ],
-    totalAmount: 2008,
-    currency: "$",
-    travellerDetails: {
-      firstName: "Alexander",
-      lastName: "Wright",
-      email: "alexander@example.com",
-      phone: "+1 (555) 234-5678",
-      country: "United States",
-      specialRequests: "Vegetarian meals preferred for one guest.",
-    },
-  },
-  {
-    id: "bkg-102",
-    bookingNumber: "WL-2026-7219",
-    userId: "user-1",
-    tourId: "tour-2",
-    tourTitle: "Ella Mountain Escape & Tea Trails",
-    tourImage: "https://images.unsplash.com/photo-1546708973-b339540b5162?auto=format&fit=crop&w=800&q=80",
-    location: "Kandy, Nuwara Eliya & Ella",
-    duration: "4 Days / 3 Nights",
-    travelDate: "2026-07-10",
-    bookingDate: "2026-05-12",
-    travellers: { adults: 1, children: 0 },
-    status: "Completed",
-    basePrice: 460,
-    addOns: [],
-    totalAmount: 460,
-    currency: "$",
-    travellerDetails: {
-      firstName: "Alexander",
-      lastName: "Wright",
-      email: "alexander@example.com",
-      phone: "+1 (555) 234-5678",
-      country: "United States",
-    },
-  },
-];
-
 function getStoredBookings(): Booking[] {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(defaultBookings));
-      return defaultBookings;
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    // Scrub any legacy hardcoded demo bookings from local memory
+    const cleaned = parsed.filter(
+      (b: Booking) => b.id !== "bkg-101" && b.id !== "bkg-102" && b.userId !== "user-1"
+    );
+    if (cleaned.length !== parsed.length) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(cleaned));
     }
-    return JSON.parse(raw);
+    return cleaned;
   } catch {
-    return defaultBookings;
+    return [];
   }
 }
 

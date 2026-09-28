@@ -12,48 +12,36 @@ interface TripPlannerStore {
   resetPlan: () => void;
 }
 
-const defaultPlan: TripPlan = {
-  id: "plan-1",
-  title: "My Dream Sri Lanka Journey",
+const createInitialPlan = (): TripPlan => ({
+  id: "plan-" + Date.now(),
+  title: "My Custom Expedition",
   destination: "Sri Lanka",
-  startDate: "2026-11-15",
-  endDate: "2026-11-22",
+  startDate: "",
+  endDate: "",
   days: [
     {
       dayNumber: 1,
-      title: "Arrival & Sigiriya Ancient Citadel",
-      items: [
-        { id: "item-1", type: "destination", title: "Sigiriya Lion Rock Sunrise Climb", location: "Sigiriya", time: "06:30 AM", cost: 35, notes: "Wear solid hiking footwear" },
-        { id: "item-2", type: "activity", title: "Habarana Village Cooking Class", location: "Habarana", time: "12:30 PM", cost: 48, notes: "Clay-pot vegetable curry lunch" },
-      ],
-    },
-    {
-      dayNumber: 2,
-      title: "Scenic Train & Misty Ella Mountains",
-      items: [
-        { id: "item-3", type: "activity", title: "Scenic Mountain Train from Kandy to Ella", location: "Peradeniya Station", time: "08:45 AM", cost: 20, notes: "Sit on left side for tea views" },
-        { id: "item-4", type: "destination", title: "Nine Arch Bridge Sunset Walk", location: "Ella", time: "04:30 PM", cost: 0, notes: "Great photography spot" },
-      ],
-    },
-    {
-      dayNumber: 3,
-      title: "Wild Leopards in Yala & South Coast",
-      items: [
-        { id: "item-5", type: "tour", title: "Private 4x4 Leopard Safari", location: "Yala National Park", time: "02:00 PM", cost: 135, notes: "Keep camera ready with zoom lens" },
-      ],
+      title: "Day 1: Arrival & Exploration",
+      items: [],
     },
   ],
-};
+});
 
 const STORAGE_KEY = "wanderluxe_custom_trip_plan";
 
 function loadPlan(): TripPlan {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return defaultPlan;
-    return JSON.parse(raw);
+    if (!raw) return createInitialPlan();
+    const parsed = JSON.parse(raw);
+    // Scrub legacy hardcoded demo plan from local memory
+    if (parsed.id === "plan-1" || parsed.title === "My Dream Sri Lanka Journey") {
+      localStorage.removeItem(STORAGE_KEY);
+      return createInitialPlan();
+    }
+    return parsed;
   } catch {
-    return defaultPlan;
+    return createInitialPlan();
   }
 }
 
@@ -125,7 +113,8 @@ export const useTripPlannerStore = create<TripPlannerStore>((set, get) => ({
     savePlan(next);
   },
   resetPlan: () => {
-    set({ plan: defaultPlan });
-    savePlan(defaultPlan);
+    const newPlan = createInitialPlan();
+    set({ plan: newPlan });
+    savePlan(newPlan);
   },
 }));
