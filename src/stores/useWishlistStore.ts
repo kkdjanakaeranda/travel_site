@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import { wishlistService } from "../services/wishlistService";
 
 export interface WishlistData {
   tours: string[];
@@ -103,6 +104,18 @@ export const useWishlistStore = create<WishlistStore>((set, get) => ({
       activities: data.activities,
       hotels: data.hotels,
     });
+
+    if (userId) {
+      wishlistService.getWishlist().then((backendTours) => {
+        if (Array.isArray(backendTours) && backendTours.length > 0) {
+          const backendIds = backendTours.map((t) => t.id);
+          const currentTours = get().tours;
+          const merged = Array.from(new Set([...currentTours, ...backendIds]));
+          set({ tours: merged });
+          save(userId, { ...get(), tours: merged });
+        }
+      }).catch(() => {});
+    }
   },
 
   toggleTour: (id) => {
@@ -111,6 +124,11 @@ export const useWishlistStore = create<WishlistStore>((set, get) => ({
     const next = exists ? tours.filter((t) => t !== id) : [...tours, id];
     set({ tours: next });
     save(currentUserId, { ...get(), tours: next });
+
+    if (currentUserId) {
+      wishlistService.toggleTour(id).catch(() => {});
+    }
+
     return !exists;
   },
 

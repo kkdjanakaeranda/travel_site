@@ -13,11 +13,9 @@ import authRouter from "./routes/auth.js";
 import wishlistRouter from "./routes/wishlist.js";
 import tripsRouter from "./routes/trips.js";
 
-dotenv.config();
+import { PORT, CORS_ORIGIN } from "./config.js";
 
 const app = express();
-const PORT = process.env.PORT || 5000;
-const CORS_ORIGIN = process.env.CORS_ORIGIN || "http://localhost:5173";
 
 // Middleware
 app.use(

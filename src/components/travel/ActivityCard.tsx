@@ -1,4 +1,5 @@
 import React from "react";
+import { Link } from "react-router-dom";
 import { MapPin, Clock, Heart } from "lucide-react";
 import { Activity } from "../../types";
 import { formatPrice } from "../../utils/formatters";
@@ -75,12 +76,12 @@ export const ActivityCard: React.FC<{ activity: Activity; className?: string }> 
               {formatPrice(activity.price)}
             </span>
           </div>
-          <button
-            onClick={() => addToast(`Booked experience: ${activity.name}`, "success")}
-            className="px-4 py-2 rounded-xl text-xs font-semibold bg-[#0F766E] hover:bg-[#0D9488] text-white transition-colors min-h-[44px]"
+          <Link
+            to={`/contact?subject=Activity%20Expedition%20Inquiry&activity=${encodeURIComponent(activity.name)}`}
+            className="px-4 py-2 rounded-xl text-xs font-semibold bg-[#0F766E] hover:bg-[#0D9488] text-white transition-colors min-h-[44px] inline-flex items-center justify-center"
           >
-            Book Experience
-          </button>
+            Inquire Event
+          </Link>
         </div>
       </div>
     </div>

@@ -1,4 +1,5 @@
 import React from "react";
+import { Link } from "react-router-dom";
 import { MapPin, Heart, Check } from "lucide-react";
 import { Hotel } from "../../types";
 import { formatPrice } from "../../utils/formatters";
@@ -84,12 +85,12 @@ export const HotelCard: React.FC<{ hotel: Hotel; className?: string }> = ({ hote
               <span className="text-xs text-slate-400">/ night</span>
             </div>
           </div>
-          <button
-            onClick={() => addToast(`Booking request sent to ${hotel.name}`, "success")}
-            className="px-4 py-2 rounded-xl text-xs font-semibold bg-[#0F766E] hover:bg-[#0D9488] text-white transition-colors min-h-[44px]"
+          <Link
+            to={`/contact?subject=Boutique%20Hotel%20Inquiry&hotel=${encodeURIComponent(hotel.name)}`}
+            className="px-4 py-2 rounded-xl text-xs font-semibold bg-[#0F766E] hover:bg-[#0D9488] text-white transition-colors min-h-[44px] inline-flex items-center justify-center"
           >
-            Check Dates
-          </button>
+            Inquire Stay
+          </Link>
         </div>
       </div>
     </div>

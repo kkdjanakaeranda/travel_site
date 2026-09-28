@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { Outlet } from "react-router-dom";
+import { Outlet, useLocation } from "react-router-dom";
 import { Navbar } from "./Navbar";
 import { Footer } from "./Footer";
 import { ScrollToTop } from "./ScrollToTop";
@@ -10,6 +10,8 @@ import { MessageCircle, ArrowUp } from "lucide-react";
 export const MainLayout: React.FC = () => {
   const [searchOpen, setSearchOpen] = useState(false);
   const [showBackToTop, setShowBackToTop] = useState(false);
+  const location = useLocation();
+  const isDashboard = location.pathname.startsWith("/dashboard");
 
   useEffect(() => {
     const handleScroll = () => {
@@ -32,7 +34,13 @@ export const MainLayout: React.FC = () => {
         <Outlet />
       </main>
 
-      <Footer />
+      {!isDashboard ? (
+        <Footer />
+      ) : (
+        <footer className="py-6 border-t border-slate-200 bg-white text-center text-xs text-slate-400">
+          © {new Date().getFullYear()} WanderLuxe Expeditions. Secure Traveler Portal.
+        </footer>
+      )}
       <ToastContainer />
       <SearchModal isOpen={searchOpen} onClose={() => setSearchOpen(false)} />
 

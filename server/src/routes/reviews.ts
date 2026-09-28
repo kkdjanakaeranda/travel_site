@@ -40,8 +40,16 @@ router.get("/", async (req, res) => {
 router.post("/", optionalAuth, async (req: AuthRequest, res) => {
   try {
     const { tourId, rating, comment } = req.body;
-    const authorName = req.user ? req.user.name : req.body.authorName || "Traveller";
-    const authorCountry = req.body.authorCountry || "Global Nomad";
+
+    if (!comment || typeof comment !== "string" || comment.trim().length < 5) {
+      return res.status(400).json({ error: "Please provide a review comment of at least 5 characters." });
+    }
+
+    const validRating = Math.min(5, Math.max(1, Math.round(Number(rating) || 5)));
+    const cleanComment = comment.trim().slice(0, 1000);
+
+    const authorName = (req.user ? req.user.name : req.body.authorName || "Traveller").trim().slice(0, 80);
+    const authorCountry = (req.body.authorCountry || "Global Nomad").trim().slice(0, 60);
     const authorAvatar = req.user
       ? `https://api.dicebear.com/7.x/avataaars/svg?seed=${encodeURIComponent(authorName)}`
       : "https://images.unsplash.com/photo-1534528741775?auto=format&fit=crop&w=150&q=80";
@@ -49,7 +57,9 @@ router.post("/", optionalAuth, async (req: AuthRequest, res) => {
     let tourTitle = undefined;
     if (tourId) {
       const tour = await prisma.tour.findUnique({ where: { id: tourId } });
-      if (tour) tourTitle = tour.title;
+      if (tour) {
+        tourTitle = tour.title;
+      }
     }
 
     const todayStr = new Date().toISOString().split("T")[0];
@@ -59,13 +69,29 @@ router.post("/", optionalAuth, async (req: AuthRequest, res) => {
         authorName,
         authorCountry,
         authorAvatar,
-        rating: Number(rating) || 5,
+        rating: validRating,
         date: todayStr,
-        comment,
+        comment: cleanComment,
         tourTitle,
         tourId: tourId || null,
       },
     });
+
+    // Update aggregate rating on Tour model if tourId provided
+    if (tourId) {
+      const allReviews = await prisma.review.findMany({ where: { tourId } });
+      if (allReviews.length > 0) {
+        const totalRating = allReviews.reduce((sum, r) => sum + r.rating, 0);
+        const avg = Math.round((totalRating / allReviews.length) * 10) / 10;
+        await prisma.tour.update({
+          where: { id: tourId },
+          data: {
+            rating: avg,
+            reviewCount: allReviews.length,
+          },
+        }).catch(() => {});
+      }
+    }
 
     return res.status(201).json({
       id: review.id,

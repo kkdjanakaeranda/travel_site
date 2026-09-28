@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import { TripPlan, TripPlannerItem } from "../types";
+import { tripService } from "../services/tripService";
 
 interface TripPlannerStore {
   currentUserId: string | null;
@@ -58,6 +59,9 @@ function savePlan(userId: string | null, plan: TripPlan) {
   try {
     const key = getStorageKey(userId);
     localStorage.setItem(key, JSON.stringify(plan));
+    if (userId && !userId.startsWith("guest-")) {
+      tripService.saveTripPlan(plan).catch(() => {});
+    }
   } catch (err) {
     console.error("Failed to save plan", err);
   }
@@ -84,8 +88,19 @@ export const useTripPlannerStore = create<TripPlannerStore>((set, get) => ({
   plan: loadPlan(initialUserId),
 
   loadPlanForUser: (userId = null) => {
-    const plan = loadPlan(userId);
-    set({ currentUserId: userId, plan });
+    const localPlan = loadPlan(userId);
+    set({ currentUserId: userId, plan: localPlan });
+
+    if (userId && !userId.startsWith("guest-")) {
+      tripService.getTripPlans().then((remotePlans) => {
+        if (Array.isArray(remotePlans) && remotePlans.length > 0) {
+          const latest = remotePlans[0];
+          set({ plan: latest });
+          const key = getStorageKey(userId);
+          localStorage.setItem(key, JSON.stringify(latest));
+        }
+      }).catch(() => {});
+    }
   },
 
   setDestination: (destination) => {

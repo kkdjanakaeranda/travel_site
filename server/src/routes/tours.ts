@@ -1,4 +1,5 @@
 import { Router } from "express";
+import { Prisma } from "@prisma/client";
 import prisma from "../db.js";
 
 const router = Router();
@@ -23,7 +24,7 @@ router.get("/special-offers", async (req, res) => {
     const tours = await prisma.tour.findMany({
       where: {
         specialOffer: {
-          not: null,
+          not: Prisma.DbNull,
         },
       },
       take: 6,

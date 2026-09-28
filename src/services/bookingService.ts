@@ -75,17 +75,22 @@ export const bookingService = {
     if (!userId) return [];
     try {
       const bookings = await apiClient.get<Booking[]>("/bookings/my-bookings");
-      if (bookings && bookings.length > 0) return bookings.filter((b) => b.userId === userId);
-      return getStoredBookings().filter((b) => b.userId === userId);
+      if (Array.isArray(bookings)) {
+        return bookings.filter((b) => b.userId === userId || !b.userId);
+      }
+      return [];
     } catch {
       const all = getStoredBookings();
       return all.filter((b) => b.userId === userId);
     }
   },
 
-  async getBookingById(id: string): Promise<Booking | null> {
+  async getBookingById(id: string, guestEmail?: string): Promise<Booking | null> {
     try {
-      return await apiClient.get<Booking>(`/bookings/${id}`);
+      const endpoint = guestEmail
+        ? `/bookings/${id}?email=${encodeURIComponent(guestEmail)}`
+        : `/bookings/${id}`;
+      return await apiClient.get<Booking>(endpoint);
     } catch {
       const all = getStoredBookings();
       return all.find((b) => b.id === id || b.bookingNumber === id) || null;

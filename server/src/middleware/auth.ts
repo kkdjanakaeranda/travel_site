@@ -1,7 +1,6 @@
 import { Request, Response, NextFunction } from "express";
 import jwt from "jsonwebtoken";
-
-const JWT_SECRET = process.env.JWT_SECRET || "travel_platform_secure_jwt_secret_key_2026";
+import { JWT_SECRET } from "../config.js";
 
 export interface AuthenticatedUser {
   id: string;

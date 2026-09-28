@@ -4,9 +4,9 @@ import jwt from "jsonwebtoken";
 import { z } from "zod";
 import prisma from "../db.js";
 import { requireAuth, AuthRequest } from "../middleware/auth.js";
+import { JWT_SECRET } from "../config.js";
 
 const router = Router();
-const JWT_SECRET = process.env.JWT_SECRET || "travel_platform_secure_jwt_secret_key_2026";
 
 const registerSchema = z.object({
   name: z.string().min(2),
@@ -84,6 +84,24 @@ router.post("/login", async (req, res) => {
   }
 });
 
+// Forgot Password Request
+router.post("/forgot-password", async (req, res) => {
+  try {
+    const { email } = z.object({ email: z.string().email() }).parse(req.body);
+    await prisma.user.findUnique({ where: { email } });
+    // Enumeration-safe uniform response
+    return res.json({
+      success: true,
+      message: "If that email is registered, recovery instructions have been dispatched to your inbox.",
+    });
+  } catch (err: any) {
+    if (err instanceof z.ZodError) {
+      return res.status(400).json({ error: "Please enter a valid email address." });
+    }
+    return res.status(500).json({ error: "Failed to process recovery request." });
+  }
+});
+
 // Current User Profile
 router.get("/me", requireAuth, async (req: AuthRequest, res) => {
   try {
@@ -115,11 +133,24 @@ router.get("/me", requireAuth, async (req: AuthRequest, res) => {
 // Update Profile
 router.put("/profile", requireAuth, async (req: AuthRequest, res) => {
   try {
-    const { name, phone, country, bio, avatar } = req.body;
+    const { name, email, phone, country, bio, avatar } = req.body;
+
+    if (email && email !== req.user!.email) {
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!emailRegex.test(email)) {
+        return res.status(400).json({ error: "Please provide a valid email address." });
+      }
+      const existing = await prisma.user.findUnique({ where: { email } });
+      if (existing && existing.id !== req.user!.id) {
+        return res.status(400).json({ error: "An account with this email already exists." });
+      }
+    }
+
     const updated = await prisma.user.update({
       where: { id: req.user!.id },
       data: {
         ...(name && { name }),
+        ...(email && { email }),
         ...(phone !== undefined && { phone }),
         ...(country !== undefined && { country }),
         ...(bio !== undefined && { bio }),

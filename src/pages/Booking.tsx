@@ -47,7 +47,7 @@ export const Booking: React.FC = () => {
   const { addToast } = useToastStore();
   const navigate = useNavigate();
 
-  const { register, handleSubmit, formState: { errors }, getValues, reset } = useForm<TravellerFormData>({
+  const { register, handleSubmit, formState: { errors }, getValues, reset, trigger } = useForm<TravellerFormData>({
     resolver: zodResolver(travellerSchema),
     defaultValues: {
       firstName: user?.name ? user.name.split(" ")[0] : "",
@@ -105,6 +105,13 @@ export const Booking: React.FC = () => {
   };
 
   const handleFinalSubmit = async () => {
+    const isValid = await trigger();
+    if (!isValid) {
+      setStep(2);
+      addToast("Please complete all required traveler contact details before confirming.", "error");
+      return;
+    }
+
     if (!cardNumber.trim() || cardNumber.replace(/\s/g, "").length < 12) {
       addToast("Please provide a valid payment card number.", "error");
       return;
@@ -141,6 +148,11 @@ export const Booking: React.FC = () => {
         currency: "$",
         travellerDetails: formVals,
       });
+
+      // Clear sensitive memory
+      setCardNumber("");
+      setCardExpiry("");
+      setCardCvc("");
 
       addToast("Your journey has been confirmed!", "success");
       navigate("/booking/success", { state: { booking: newBooking } });
@@ -311,9 +323,14 @@ export const Booking: React.FC = () => {
                   <h2 className="text-xl font-bold font-display text-slate-900 mb-1">Secure Payment Authorization</h2>
                   <p className="text-xs text-slate-500">256-bit SSL encrypted. Card authorized on confirmation.</p>
                 </div>
-                <div className="p-4 rounded-2xl bg-teal-50 border border-teal-200/80 flex items-center gap-3">
-                  <ShieldCheck className="w-5 h-5 text-[#0F766E] shrink-0" />
-                  <p className="text-xs text-teal-900"><strong>WanderLuxe Guarantee:</strong> Free cancellation up to 30 days prior with 100% refund.</p>
+                <div className="p-4 rounded-2xl bg-teal-50 border border-teal-200/80 space-y-1">
+                  <div className="flex items-center gap-2">
+                    <ShieldCheck className="w-5 h-5 text-[#0F766E] shrink-0" />
+                    <p className="text-xs text-teal-900 font-bold">WanderLuxe Guarantee & Secure Processing</p>
+                  </div>
+                  <p className="text-[11px] text-teal-800">
+                    Free cancellation up to 30 days prior with 100% refund. (Sandbox Demonstration: Payment tokenization simulated).
+                  </p>
                 </div>
                 <div className="space-y-4">
                   <Input

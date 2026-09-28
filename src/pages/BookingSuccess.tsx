@@ -6,6 +6,7 @@ import { formatPrice } from "../utils/formatters";
 import { Button } from "../components/common/Button";
 import { useToastStore } from "../stores/useToastStore";
 import { useAuthStore } from "../stores/useAuthStore";
+import { downloadBookingReceipt } from "../utils/receiptGenerator";
 
 export const BookingSuccess: React.FC = () => {
   const location = useLocation();
@@ -14,7 +15,10 @@ export const BookingSuccess: React.FC = () => {
   const { isAuthenticated } = useAuthStore();
 
   const handleDownload = () => {
-    addToast("Confirmation receipt PDF downloaded!", "success");
+    if (booking) {
+      downloadBookingReceipt(booking);
+      addToast("Confirmation receipt voucher downloaded successfully!", "success");
+    }
   };
 
   if (!booking) {

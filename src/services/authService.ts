@@ -1,5 +1,5 @@
 import { User } from "../types";
-import { apiClient } from "./apiClient";
+import { apiClient, ApiError } from "./apiClient";
 
 const AUTH_USER_KEY = "wanderluxe_auth_user";
 const AUTH_TOKEN_KEY = "wanderluxe_auth_token";
@@ -14,8 +14,12 @@ export const authService = {
       localStorage.setItem(AUTH_USER_KEY, JSON.stringify(res.user));
       localStorage.setItem(AUTH_TOKEN_KEY, res.token);
       return res;
-    } catch {
-      // Local session generation
+    } catch (err: any) {
+      // Re-throw authentication/validation errors from backend
+      if (err instanceof ApiError && err.status !== 0) {
+        throw err;
+      }
+      // Local session generation strictly for offline backend mode
       const displayName =
         email.split("@")[0].replace(/[._]/g, " ").replace(/\b\w/g, (c) => c.toUpperCase()) || "Traveler";
       const user: User = {
@@ -46,8 +50,11 @@ export const authService = {
       localStorage.setItem(AUTH_USER_KEY, JSON.stringify(res.user));
       localStorage.setItem(AUTH_TOKEN_KEY, res.token);
       return res;
-    } catch {
-      // Local session generation
+    } catch (err: any) {
+      if (err instanceof ApiError && err.status !== 0) {
+        throw err;
+      }
+      // Local session generation strictly for offline backend mode
       const user: User = {
         id: "user-" + Date.now(),
         name: name.trim(),

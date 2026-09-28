@@ -16,6 +16,8 @@ export const Hero: React.FC = () => {
     const params = new URLSearchParams();
     if (destination) params.append("dest", destination);
     if (tourType && tourType !== "All Categories") params.append("cat", tourType);
+    if (date) params.append("date", date);
+    if (travellers) params.append("travellers", travellers);
     navigate(`/tours?${params.toString()}`);
   };
 

@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import { useSearchParams } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
@@ -19,6 +20,17 @@ const contactSchema = z.object({
 type ContactFormData = z.infer<typeof contactSchema>;
 
 export const Contact: React.FC = () => {
+  const [searchParams] = useSearchParams();
+  const querySubject = searchParams.get("subject") || "Trip Inquiry";
+  const hotelParam = searchParams.get("hotel");
+  const activityParam = searchParams.get("activity");
+
+  const defaultMessage = hotelParam
+    ? `I would like to inquire about room availability and reservations for ${hotelParam}.`
+    : activityParam
+    ? `I am interested in scheduling and booking the ${activityParam} experience.`
+    : "";
+
   const [submittedName, setSubmittedName] = useState("");
   const [submitted, setSubmitted] = useState(false);
   const { addToast } = useToastStore();
@@ -34,8 +46,8 @@ export const Contact: React.FC = () => {
       name: "",
       email: "",
       phone: "",
-      subject: "Trip Inquiry",
-      message: "",
+      subject: querySubject,
+      message: defaultMessage,
     },
   });
 
@@ -44,6 +56,14 @@ export const Contact: React.FC = () => {
   }, []);
 
   const onSubmit = (data: ContactFormData) => {
+    try {
+      const existingRaw = localStorage.getItem("wanderluxe_inquiries");
+      const existing = existingRaw ? JSON.parse(existingRaw) : [];
+      localStorage.setItem("wanderluxe_inquiries", JSON.stringify([{ ...data, timestamp: new Date().toISOString() }, ...existing]));
+    } catch {
+      // Safe fallback
+    }
+
     setSubmittedName(data.name);
     setSubmitted(true);
     addToast("Your inquiry has been received! Our concierge will respond within 4 business hours.", "success");

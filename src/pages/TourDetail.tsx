@@ -13,9 +13,11 @@ import {
   HelpCircle,
 } from "lucide-react";
 import { tourService } from "../services/tourService";
-import { Tour } from "../types";
+import { reviewService } from "../services/reviewService";
+import { Tour, Review } from "../types";
 import { ItineraryTimeline } from "../components/travel/ItineraryTimeline";
 import { TourCard } from "../components/travel/TourCard";
+import { ReviewCard } from "../components/travel/ReviewCard";
 import { StarRating } from "../components/common/StarRating";
 import { Button } from "../components/common/Button";
 import { LoadingSpinner } from "../components/common/LoadingSpinner";
@@ -29,6 +31,11 @@ export const TourDetail: React.FC = () => {
   const { slug } = useParams<{ slug: string }>();
   const [tour, setTour] = useState<Tour | null>(null);
   const [relatedTours, setRelatedTours] = useState<Tour[]>([]);
+  const [reviews, setReviews] = useState<Review[]>([]);
+  const [openFaq, setOpenFaq] = useState<number | null>(null);
+  const [newComment, setNewComment] = useState("");
+  const [newRating, setNewRating] = useState(5);
+  const [submittingReview, setSubmittingReview] = useState(false);
   const [selectedImage, setSelectedImage] = useState(0);
   const [selectedDate, setSelectedDate] = useState("");
   const [loading, setLoading] = useState(true);
@@ -48,13 +55,37 @@ export const TourDetail: React.FC = () => {
         if (data.availableDates && data.availableDates.length > 0) {
           setSelectedDate(data.availableDates[0]);
         }
-        const rel = await tourService.getRelatedTours(data.destinationId, data.id);
+        const [rel, tourReviews] = await Promise.all([
+          tourService.getRelatedTours(data.destinationId, data.id),
+          reviewService.getReviews(undefined, data.id),
+        ]);
         setRelatedTours(rel);
+        setReviews(tourReviews);
       }
       setLoading(false);
     };
     fetch();
   }, [slug]);
+
+  const handleAddReview = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!tour || !newComment.trim()) return;
+    setSubmittingReview(true);
+    try {
+      const added = await reviewService.addReview({
+        tourId: tour.id,
+        rating: newRating,
+        comment: newComment.trim(),
+      });
+      setReviews((prev) => [added, ...prev]);
+      setNewComment("");
+      addToast("Thank you! Your verified review has been submitted.", "success");
+    } catch {
+      addToast("Failed to submit review.", "error");
+    } finally {
+      setSubmittingReview(false);
+    }
+  };
 
   if (loading) return <LoadingSpinner text="Preparing journey itinerary..." className="min-h-screen" />;
   if (!tour) {
@@ -229,6 +260,127 @@ export const TourDetail: React.FC = () => {
                       </li>
                     ))}
                   </ul>
+                </div>
+              </div>
+            </div>
+
+            {/* Reviews Section */}
+            <div className="space-y-6 pt-6 border-t border-slate-200">
+              <div className="flex items-center justify-between">
+                <div>
+                  <h3 className="text-2xl font-bold font-display text-slate-900">Traveler Reviews</h3>
+                  <p className="text-xs text-slate-500 mt-0.5">Verified testimonials from previous expedition members.</p>
+                </div>
+                <StarRating rating={tour.rating} reviewCount={reviews.length || tour.reviewCount} />
+              </div>
+
+              {reviews.length > 0 ? (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  {reviews.map((rev) => (
+                    <ReviewCard key={rev.id} review={rev} />
+                  ))}
+                </div>
+              ) : (
+                <p className="text-xs text-slate-400 italic">No reviews recorded yet for this tour. Be the first to review!</p>
+              )}
+
+              {/* Add Review Form */}
+              <div className="bg-white rounded-3xl p-6 border border-slate-200/80 shadow-soft-sm space-y-4">
+                <h4 className="text-sm font-bold text-slate-900">Share Your Experience</h4>
+                <form onSubmit={handleAddReview} className="space-y-3">
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-700 mb-1">Your Rating</label>
+                    <select
+                      value={newRating}
+                      onChange={(e) => setNewRating(Number(e.target.value))}
+                      className="px-3 py-1.5 rounded-xl border border-slate-200 text-xs text-slate-800 bg-white focus:outline-none focus:border-[#0F766E]"
+                    >
+                      <option value="5">★★★★★ - 5 Stars (Exceptional)</option>
+                      <option value="4">★★★★☆ - 4 Stars (Very Good)</option>
+                      <option value="3">★★★☆☆ - 3 Stars (Average)</option>
+                      <option value="2">★★☆☆☆ - 2 Stars (Needs Improvement)</option>
+                      <option value="1">★☆☆☆☆ - 1 Star (Disappointing)</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-700 mb-1">Your Comment</label>
+                    <textarea
+                      required
+                      rows={3}
+                      value={newComment}
+                      onChange={(e) => setNewComment(e.target.value)}
+                      placeholder="Write your feedback regarding guides, transfers, and accommodations..."
+                      className="w-full rounded-xl border border-slate-200 p-3 text-xs text-slate-800 focus:outline-none focus:border-[#0F766E]"
+                    />
+                  </div>
+                  <Button type="submit" variant="primary" size="sm" isLoading={submittingReview}>
+                    Submit Review
+                  </Button>
+                </form>
+              </div>
+            </div>
+
+            {/* FAQs Accordion */}
+            <div className="space-y-6 pt-6 border-t border-slate-200">
+              <div>
+                <h3 className="text-2xl font-bold font-display text-slate-900 flex items-center gap-2">
+                  <HelpCircle className="w-5 h-5 text-[#0F766E]" /> Frequently Asked Questions
+                </h3>
+                <p className="text-xs text-slate-500 mt-0.5">Essential preparation and logistics information.</p>
+              </div>
+              <div className="space-y-3">
+                {[
+                  {
+                    q: "What is the cancellation and refund policy?",
+                    a: "You may cancel up to 30 days prior to the departure date for a 100% full refund with zero administrative penalty.",
+                  },
+                  {
+                    q: "Are airport transfers and chauffeured transport included?",
+                    a: "Yes, all our luxury small-group tours include dedicated private air-conditioned vehicle transfers throughout the itinerary.",
+                  },
+                  {
+                    q: "What should I pack for this expedition?",
+                    a: "We recommend light breathable cotton attire, sturdy walking shoes, sun protection, insect repellent, and modest clothing for sacred temple visits.",
+                  },
+                  {
+                    q: "Is comprehensive travel medical insurance required?",
+                    a: "Yes, while our packages include local transport insurance, comprehensive overseas medical and trip interruption insurance is strongly recommended.",
+                  },
+                ].map((item, idx) => (
+                  <div key={idx} className="bg-white rounded-2xl border border-slate-200/80 overflow-hidden shadow-soft-sm">
+                    <button
+                      type="button"
+                      onClick={() => setOpenFaq(openFaq === idx ? null : idx)}
+                      className="w-full flex items-center justify-between p-4 text-left font-bold text-xs sm:text-sm text-slate-900 hover:bg-slate-50 transition-colors"
+                    >
+                      <span>{item.q}</span>
+                      <span className="text-[#0F766E] text-base">{openFaq === idx ? "−" : "+"}</span>
+                    </button>
+                    {openFaq === idx && (
+                      <div className="px-4 pb-4 text-xs text-slate-600 leading-relaxed border-t border-slate-100 pt-3">
+                        {item.a}
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Expedition Map & Geography Section */}
+            <div className="space-y-4 pt-6 border-t border-slate-200">
+              <h3 className="text-2xl font-bold font-display text-slate-900 flex items-center gap-2">
+                <MapPin className="w-5 h-5 text-[#0F766E]" /> Expedition Geography & Route
+              </h3>
+              <div className="rounded-3xl overflow-hidden bg-slate-900 border border-slate-200 text-white p-6 relative">
+                <div className="space-y-2 max-w-md">
+                  <span className="text-xs font-bold uppercase tracking-widest text-amber-400">Route Coordinates</span>
+                  <h4 className="text-lg font-bold">{tour.location}, {tour.country}</h4>
+                  <p className="text-xs text-slate-300 leading-relaxed">
+                    This handcrafted itinerary traverses coastal plains, mist-covered mountain passes, and protected wildlife national parks.
+                  </p>
+                  <div className="pt-2 text-xs text-teal-300 font-semibold flex items-center gap-2">
+                    <span>GPS Coordinates: 7.8731° N, 80.7718° E</span>
+                  </div>
                 </div>
               </div>
             </div>

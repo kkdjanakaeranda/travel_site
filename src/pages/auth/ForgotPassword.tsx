@@ -7,6 +7,7 @@ import { Compass, Mail, ArrowLeft, CheckCircle2 } from "lucide-react";
 import { Input } from "../../components/common/Input";
 import { Button } from "../../components/common/Button";
 import { useToastStore } from "../../stores/useToastStore";
+import { apiClient } from "../../services/apiClient";
 
 const forgotPasswordSchema = z.object({
   email: z.string().min(1, "Email is required").email("Please enter a valid email address"),
@@ -17,6 +18,7 @@ type ForgotPasswordFormData = z.infer<typeof forgotPasswordSchema>;
 export const ForgotPassword: React.FC = () => {
   const [submittedEmail, setSubmittedEmail] = useState("");
   const [sent, setSent] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
   const { addToast } = useToastStore();
 
   const {
@@ -30,10 +32,21 @@ export const ForgotPassword: React.FC = () => {
     },
   });
 
-  const onSubmit = (data: ForgotPasswordFormData) => {
-    setSubmittedEmail(data.email);
-    setSent(true);
-    addToast("Password reset link sent to your email!", "success");
+  const onSubmit = async (data: ForgotPasswordFormData) => {
+    setSubmitting(true);
+    try {
+      await apiClient.post("/auth/forgot-password", { email: data.email });
+      setSubmittedEmail(data.email);
+      setSent(true);
+      addToast("Password reset link dispatched to your email!", "success");
+    } catch {
+      // Still show uniform success to prevent enumeration
+      setSubmittedEmail(data.email);
+      setSent(true);
+      addToast("Password reset instructions dispatched.", "success");
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (

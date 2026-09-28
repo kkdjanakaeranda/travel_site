@@ -10,6 +10,7 @@ import { EmptyState } from "../../components/common/EmptyState";
 import { ImageWithFallback } from "../../components/common/ImageWithFallback";
 import { useAuthStore } from "../../stores/useAuthStore";
 import { useToastStore } from "../../stores/useToastStore";
+import { downloadBookingReceipt } from "../../utils/receiptGenerator";
 
 export const DashboardBookings: React.FC = () => {
   const { user } = useAuthStore();
@@ -101,7 +102,10 @@ export const DashboardBookings: React.FC = () => {
                 <Button
                   variant="outline"
                   size="sm"
-                  onClick={() => addToast("Receipt PDF downloaded!", "success")}
+                  onClick={() => {
+                    downloadBookingReceipt(b);
+                    addToast("Receipt voucher downloaded successfully!", "success");
+                  }}
                   className="gap-1 text-xs"
                 >
                   <Download className="w-3.5 h-3.5" /> Receipt

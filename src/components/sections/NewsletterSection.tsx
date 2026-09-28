@@ -1,15 +1,33 @@
 import React from "react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import * as z from "zod";
 import { Mail, Send } from "lucide-react";
 import { Button } from "../common/Button";
 import { useToastStore } from "../../stores/useToastStore";
 
+const newsletterSchema = z.object({
+  email: z.string().min(1, "Email is required").email("Please enter a valid email address"),
+});
+
+type NewsletterFormData = z.infer<typeof newsletterSchema>;
+
 export const NewsletterSection: React.FC = () => {
   const { addToast } = useToastStore();
 
-  const handleSubscribe = (e: React.FormEvent) => {
-    e.preventDefault();
+  const {
+    register,
+    handleSubmit,
+    reset,
+    formState: { errors },
+  } = useForm<NewsletterFormData>({
+    resolver: zodResolver(newsletterSchema),
+    defaultValues: { email: "" },
+  });
+
+  const onSubmit = () => {
     addToast("Welcome to the WanderLuxe Expeditions Society!", "success");
-    (e.target as HTMLFormElement).reset();
+    reset();
   };
 
   return (
@@ -27,14 +45,21 @@ export const NewsletterSection: React.FC = () => {
             Join 45,000+ luxury travelers receiving our private collection of seasonal departures, secret itineraries, and culinary guides.
           </p>
 
-          <form onSubmit={handleSubscribe} className="flex flex-col sm:flex-row gap-3 max-w-lg mx-auto">
-            <input
-              type="email"
-              required
-              placeholder="Your preferred email address"
-              className="flex-1 rounded-2xl border border-slate-200 bg-white px-5 py-3.5 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-[#0F766E] focus:ring-2 focus:ring-teal-700/20"
-            />
-            <Button type="submit" variant="primary" size="lg" className="font-bold shadow-soft-sm">
+          <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col sm:flex-row gap-3 max-w-lg mx-auto">
+            <div className="flex-1 text-left">
+              <input
+                type="email"
+                placeholder="Your preferred email address"
+                {...register("email")}
+                className={`w-full rounded-2xl border bg-white px-5 py-3.5 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-[#0F766E] focus:ring-2 focus:ring-teal-700/20 ${
+                  errors.email ? "border-rose-400" : "border-slate-200"
+                }`}
+              />
+              {errors.email && (
+                <p className="text-[11px] text-rose-500 mt-1 pl-2">{errors.email.message}</p>
+              )}
+            </div>
+            <Button type="submit" variant="primary" size="lg" className="font-bold shadow-soft-sm h-[50px] shrink-0">
               <Send className="w-4 h-4 mr-2" /> Join Society
             </Button>
           </form>
