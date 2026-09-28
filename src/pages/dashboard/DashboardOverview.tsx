@@ -78,7 +78,7 @@ export const DashboardOverview: React.FC = () => {
       </div>
 
       {/* Upcoming Trip Feature Card */}
-      {upcomingBooking && (
+      {upcomingBooking ? (
         <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/80 shadow-soft-sm space-y-4">
           <div className="flex items-center justify-between pb-3 border-b border-slate-100">
             <span className="text-xs font-bold uppercase tracking-wider text-[#0F766E] flex items-center gap-1.5">
@@ -112,6 +112,20 @@ export const DashboardOverview: React.FC = () => {
                 <Button variant="outline" size="sm">Manage Booking</Button>
               </Link>
             </div>
+          </div>
+        </div>
+      ) : (
+        <div className="bg-white rounded-3xl p-8 border border-slate-200/80 shadow-soft-sm text-center space-y-3">
+          <div className="w-12 h-12 rounded-2xl bg-teal-50 text-[#0F766E] flex items-center justify-center mx-auto">
+            <Compass className="w-6 h-6" />
+          </div>
+          <h3 className="text-base font-bold text-slate-900">No Active Expeditions Scheduled</h3>
+          <p className="text-xs text-slate-500 max-w-md mx-auto">
+            Ready to set off on your next journey? Browse our handcrafted tours or build a day-by-day custom itinerary.
+          </p>
+          <div className="pt-2 flex flex-wrap justify-center gap-3">
+            <Link to="/tours"><Button variant="primary" size="sm" className="font-semibold">Browse Available Tours</Button></Link>
+            <Link to="/trip-planner"><Button variant="outline" size="sm" className="font-semibold">Custom Trip Planner</Button></Link>
           </div>
         </div>
       )}

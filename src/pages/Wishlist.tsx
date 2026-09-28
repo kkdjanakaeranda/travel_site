@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { Heart, Compass, MapPin, Activity as ActivityIcon, Hotel as HotelIcon } from "lucide-react";
 import { useWishlistStore } from "../stores/useWishlistStore";
 import { tourService } from "../services/tourService";
@@ -16,6 +16,7 @@ import { LoadingSpinner } from "../components/common/LoadingSpinner";
 import { updateSEO } from "../utils/seo";
 
 export const Wishlist: React.FC = () => {
+  const navigate = useNavigate();
   const { tours: tourIds, destinations: destIds, activities: actIds, hotels: hotelIds, totalWishlistCount } = useWishlistStore();
   const [tours, setTours] = useState<Tour[]>([]);
   const [destinations, setDestinations] = useState<Destination[]>([]);
@@ -79,7 +80,7 @@ export const Wishlist: React.FC = () => {
             title="Your Wishlist is Empty"
             description="Explore our handpicked collection of journeys, stays, and activities to curate your bespoke bucket list."
             actionText="Browse Expeditions"
-            onAction={() => window.location.assign("/tours")}
+            onAction={() => navigate("/tours")}
           />
         ) : (
           <div className="space-y-12">

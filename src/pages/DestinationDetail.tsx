@@ -155,6 +155,31 @@ export const DestinationDetail: React.FC = () => {
           </div>
         </div>
 
+        {/* Boutique Stays & Sanctuaries in this Destination */}
+        {hotels.length > 0 && (
+          <div>
+            <div className="flex items-center justify-between mb-8">
+              <div>
+                <span className="text-xs font-bold uppercase tracking-widest text-[#0F766E] block mb-1">
+                  Sanctuaries
+                </span>
+                <h2 className="text-2xl sm:text-3xl font-bold font-display text-slate-900">
+                  Boutique Hotels & Retreats in {destination.name}
+                </h2>
+              </div>
+              <Link to="/hotels">
+                <Button variant="outline" size="sm">View All Hotels</Button>
+              </Link>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+              {hotels.map((hotel) => (
+                <HotelCard key={hotel.id} hotel={hotel} />
+              ))}
+            </div>
+          </div>
+        )}
+
         {/* Frequently Asked Questions */}
         {destination.faqs && destination.faqs.length > 0 && (
           <div className="bg-white rounded-3xl p-8 border border-slate-200/80 shadow-soft-sm">

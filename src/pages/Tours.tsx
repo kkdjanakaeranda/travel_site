@@ -10,23 +10,32 @@ import { EmptyState } from "../components/common/EmptyState";
 import { updateSEO } from "../utils/seo";
 
 export const Tours: React.FC = () => {
-  const [searchParams] = useSearchParams();
-  const initialCategory = searchParams.get("cat") || "All";
-  const initialDest = searchParams.get("dest") || "All";
+  const [searchParams, setSearchParams] = useSearchParams();
 
   const [tours, setTours] = useState<Tour[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
   const [sort, setSort] = useState<TourSortOption>("recommended");
   const [filters, setFilters] = useState<TourFilters>({
-    category: initialCategory as any,
-    destination: initialDest,
+    category: (searchParams.get("cat") as any) || "All",
+    destination: searchParams.get("dest") || "All",
     maxPrice: 3000,
   });
 
   useEffect(() => {
     updateSEO("Curated Expeditions & Tours | WanderLuxe", "Discover handcrafted multi-day luxury tours, train journeys, and wildlife safaris.");
   }, []);
+
+  // Synchronize filters when URL query parameters change
+  useEffect(() => {
+    const cat = (searchParams.get("cat") as any) || "All";
+    const dest = searchParams.get("dest") || "All";
+    setFilters((prev) => ({
+      ...prev,
+      category: cat,
+      destination: dest,
+    }));
+  }, [searchParams]);
 
   useEffect(() => {
     const fetch = async () => {
@@ -42,6 +51,7 @@ export const Tours: React.FC = () => {
     setFilters({ category: "All", destination: "All", maxPrice: 3000, difficulty: "All" });
     setSort("recommended");
     setSearch("");
+    setSearchParams({});
   };
 
   return (

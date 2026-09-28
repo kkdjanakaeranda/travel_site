@@ -30,13 +30,48 @@ export const TripPlanner: React.FC = () => {
       type: "custom",
       title: newItemTitle,
       location: newItemLoc || plan.destination,
-      time: newItemTime,
-      cost: newItemCost,
+      time: newItemTime || "09:00 AM",
+      cost: newItemCost || 0,
       notes: "Custom added experience",
     });
     setNewItemTitle("");
     setNewItemLoc("");
     addToast("Added event to your itinerary!", "success");
+  };
+
+  const handleRemoveDay = (dayNumber: number) => {
+    removeDay(dayNumber);
+    setActiveDay((curr) => {
+      const remainingTotal = Math.max(1, plan.days.length - 1);
+      if (curr >= dayNumber) {
+        return Math.max(1, Math.min(curr - 1, remainingTotal));
+      }
+      return Math.min(curr, remainingTotal);
+    });
+  };
+
+  const handleExportPlan = () => {
+    let content = `WANDERLUXE EXPEDITION PLAN\n========================\nTitle: ${plan.title}\nDestination: ${plan.destination}\nTotal Days: ${plan.days.length}\nEstimated Budget: $${totalBudget}\n\n`;
+    plan.days.forEach((d) => {
+      content += `DAY ${d.dayNumber}: ${d.title}\n------------------------\n`;
+      if (d.items.length === 0) {
+        content += `(Free exploration day)\n\n`;
+      } else {
+        d.items.forEach((item) => {
+          content += `• ${item.time || "Flexible"} - ${item.title} (${item.location || plan.destination}) - $${item.cost || 0}\n`;
+        });
+        content += `\n`;
+      }
+    });
+
+    const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `${plan.title.toLowerCase().replace(/\s+/g, "-")}-itinerary.txt`;
+    link.click();
+    URL.revokeObjectURL(url);
+    addToast("Trip itinerary downloaded successfully!", "success");
   };
 
   const totalBudget = plan.days.reduce(
@@ -95,7 +130,7 @@ export const TripPlanner: React.FC = () => {
                     </div>
                     {plan.days.length > 1 && (
                       <button
-                        onClick={() => removeDay(day.dayNumber)}
+                        onClick={() => handleRemoveDay(day.dayNumber)}
                         className="text-xs text-rose-500 hover:text-rose-700 flex items-center gap-1 p-2"
                       >
                         <Trash2 className="w-4 h-4" /> Remove Day
@@ -139,23 +174,52 @@ export const TripPlanner: React.FC = () => {
                     )}
                   </div>
 
-                  <form onSubmit={handleAddItem} className="pt-4 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-4 gap-2">
-                    <input
-                      type="text"
-                      required
-                      placeholder="Activity or landmark title"
-                      value={newItemTitle}
-                      onChange={(e) => setNewItemTitle(e.target.value)}
-                      className="sm:col-span-2 rounded-xl border border-slate-200 px-3 py-2 text-xs focus:outline-none focus:border-[#0F766E]"
-                    />
-                    <input
-                      type="text"
-                      placeholder="Location"
-                      value={newItemLoc}
-                      onChange={(e) => setNewItemLoc(e.target.value)}
-                      className="rounded-xl border border-slate-200 px-3 py-2 text-xs focus:outline-none focus:border-[#0F766E]"
-                    />
-                    <Button type="submit" variant="primary" size="sm" className="font-semibold">
+                  <form onSubmit={handleAddItem} className="pt-4 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5 items-end">
+                    <div className="lg:col-span-2">
+                      <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Activity Name</label>
+                      <input
+                        type="text"
+                        required
+                        placeholder="e.g. Sunrise Hot Air Ballooning"
+                        value={newItemTitle}
+                        onChange={(e) => setNewItemTitle(e.target.value)}
+                        className="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs focus:outline-none focus:border-[#0F766E]"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Location</label>
+                      <input
+                        type="text"
+                        placeholder="e.g. Sigiriya"
+                        value={newItemLoc}
+                        onChange={(e) => setNewItemLoc(e.target.value)}
+                        className="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs focus:outline-none focus:border-[#0F766E]"
+                      />
+                    </div>
+                    <div className="grid grid-cols-2 gap-1.5">
+                      <div>
+                        <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Time</label>
+                        <input
+                          type="text"
+                          placeholder="09:00 AM"
+                          value={newItemTime}
+                          onChange={(e) => setNewItemTime(e.target.value)}
+                          className="w-full rounded-xl border border-slate-200 px-2.5 py-2 text-xs focus:outline-none focus:border-[#0F766E]"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Cost ($)</label>
+                        <input
+                          type="number"
+                          min="0"
+                          placeholder="30"
+                          value={newItemCost}
+                          onChange={(e) => setNewItemCost(Number(e.target.value))}
+                          className="w-full rounded-xl border border-slate-200 px-2.5 py-2 text-xs focus:outline-none focus:border-[#0F766E]"
+                        />
+                      </div>
+                    </div>
+                    <Button type="submit" variant="primary" size="sm" className="font-semibold w-full h-[38px] justify-center">
                       Add Event
                     </Button>
                   </form>
@@ -192,7 +256,7 @@ export const TripPlanner: React.FC = () => {
               </Link>
               <Button
                 variant="outline"
-                onClick={() => addToast("Itinerary exported to PDF successfully!", "success")}
+                onClick={handleExportPlan}
                 className="w-full justify-center gap-2"
               >
                 <Download className="w-4 h-4" /> Export Trip Plan

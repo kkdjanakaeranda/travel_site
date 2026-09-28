@@ -3,6 +3,7 @@ import { blogService } from "../services/blogService";
 import type { Blog as BlogItem, BlogCategory } from "../types";
 import { BlogCard } from "../components/travel/BlogCard";
 import { LoadingSpinner } from "../components/common/LoadingSpinner";
+import { EmptyState } from "../components/common/EmptyState";
 import { Search } from "lucide-react";
 import { updateSEO } from "../utils/seo";
 
@@ -73,6 +74,16 @@ export const Blog: React.FC = () => {
 
         {loading ? (
           <LoadingSpinner text="Fetching dispatches..." />
+        ) : blogs.length === 0 ? (
+          <EmptyState
+            title="No articles found"
+            description="No magazine dispatches match your search keywords or topic. Try resetting your search or choosing another category."
+            actionText="Reset Filters"
+            onAction={() => {
+              setSelectedCat("All");
+              setSearch("");
+            }}
+          />
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
             {blogs.map((b) => (

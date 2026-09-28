@@ -39,6 +39,9 @@ export const Booking: React.FC = () => {
   const [children, setChildren] = useState(0);
   const [selectedAddOns, setSelectedAddOns] = useState<TourAddOn[]>([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [cardNumber, setCardNumber] = useState("");
+  const [cardExpiry, setCardExpiry] = useState("");
+  const [cardCvc, setCardCvc] = useState("");
 
   const { user } = useAuthStore();
   const { addToast } = useToastStore();
@@ -102,6 +105,19 @@ export const Booking: React.FC = () => {
   };
 
   const handleFinalSubmit = async () => {
+    if (!cardNumber.trim() || cardNumber.replace(/\s/g, "").length < 12) {
+      addToast("Please provide a valid payment card number.", "error");
+      return;
+    }
+    if (!cardExpiry.trim()) {
+      addToast("Please provide card expiry date (MM/YY).", "error");
+      return;
+    }
+    if (!cardCvc.trim() || cardCvc.length < 3) {
+      addToast("Please provide card security CVC.", "error");
+      return;
+    }
+
     setIsSubmitting(true);
     const formVals = getValues();
     const adultSubtotal = tour.price * adults;
@@ -309,10 +325,39 @@ export const Booking: React.FC = () => {
                         : ""
                     }
                   />
-                  <Input label="Card Number" placeholder="•••• •••• •••• ••••" maxLength={19} />
+                  <Input
+                    label="Card Number"
+                    placeholder="•••• •••• •••• ••••"
+                    maxLength={19}
+                    value={cardNumber}
+                    onChange={(e) => {
+                      // Format with space every 4 digits
+                      const val = e.target.value.replace(/\D/g, "").slice(0, 16);
+                      const formatted = val.match(/.{1,4}/g)?.join(" ") || val;
+                      setCardNumber(formatted);
+                    }}
+                  />
                   <div className="grid grid-cols-2 gap-4">
-                    <Input label="Expiry Date" placeholder="MM / YY" maxLength={5} />
-                    <Input label="CVC" placeholder="CVC" maxLength={4} />
+                    <Input
+                      label="Expiry Date"
+                      placeholder="MM / YY"
+                      maxLength={5}
+                      value={cardExpiry}
+                      onChange={(e) => {
+                        let val = e.target.value.replace(/\D/g, "").slice(0, 4);
+                        if (val.length >= 3) {
+                          val = `${val.slice(0, 2)}/${val.slice(2)}`;
+                        }
+                        setCardExpiry(val);
+                      }}
+                    />
+                    <Input
+                      label="CVC"
+                      placeholder="CVC"
+                      maxLength={4}
+                      value={cardCvc}
+                      onChange={(e) => setCardCvc(e.target.value.replace(/\D/g, "").slice(0, 4))}
+                    />
                   </div>
                 </div>
                 <div className="pt-6 flex items-center justify-between">

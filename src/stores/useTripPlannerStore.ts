@@ -2,7 +2,9 @@ import { create } from "zustand";
 import { TripPlan, TripPlannerItem } from "../types";
 
 interface TripPlannerStore {
+  currentUserId: string | null;
   plan: TripPlan;
+  loadPlanForUser: (userId?: string | null) => void;
   setDestination: (destination: string) => void;
   setDates: (startDate: string, endDate: string) => void;
   addDay: () => void;
@@ -27,16 +29,23 @@ const createInitialPlan = (): TripPlan => ({
   ],
 });
 
-const STORAGE_KEY = "wanderluxe_custom_trip_plan";
+const LEGACY_STORAGE_KEY = "wanderluxe_custom_trip_plan";
 
-function loadPlan(): TripPlan {
+function getStorageKey(userId?: string | null): string {
+  return userId ? `wanderluxe_trip_plan_${userId}` : "wanderluxe_trip_plan_guest";
+}
+
+function loadPlan(userId?: string | null): TripPlan {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    // Scrub unpartitioned legacy plan
+    localStorage.removeItem(LEGACY_STORAGE_KEY);
+
+    const key = getStorageKey(userId);
+    const raw = localStorage.getItem(key);
     if (!raw) return createInitialPlan();
     const parsed = JSON.parse(raw);
-    // Scrub legacy hardcoded demo plan from local memory
     if (parsed.id === "plan-1" || parsed.title === "My Dream Sri Lanka Journey") {
-      localStorage.removeItem(STORAGE_KEY);
+      localStorage.removeItem(key);
       return createInitialPlan();
     }
     return parsed;
@@ -45,28 +54,56 @@ function loadPlan(): TripPlan {
   }
 }
 
-function savePlan(plan: TripPlan) {
+function savePlan(userId: string | null, plan: TripPlan) {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(plan));
+    const key = getStorageKey(userId);
+    localStorage.setItem(key, JSON.stringify(plan));
   } catch (err) {
     console.error("Failed to save plan", err);
   }
 }
 
+function getInitialUserId(): string | null {
+  try {
+    const rawAuth = localStorage.getItem("wanderluxe_auth_user");
+    if (!rawAuth) return null;
+    const user = JSON.parse(rawAuth);
+    if (user && user.id && user.id !== "user-1") {
+      return user.id;
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+const initialUserId = getInitialUserId();
+
 export const useTripPlannerStore = create<TripPlannerStore>((set, get) => ({
-  plan: loadPlan(),
+  currentUserId: initialUserId,
+  plan: loadPlan(initialUserId),
+
+  loadPlanForUser: (userId = null) => {
+    const plan = loadPlan(userId);
+    set({ currentUserId: userId, plan });
+  },
+
   setDestination: (destination) => {
-    const next = { ...get().plan, destination };
+    const { currentUserId, plan } = get();
+    const next = { ...plan, destination };
     set({ plan: next });
-    savePlan(next);
+    savePlan(currentUserId, next);
   },
+
   setDates: (startDate, endDate) => {
-    const next = { ...get().plan, startDate, endDate };
+    const { currentUserId, plan } = get();
+    const next = { ...plan, startDate, endDate };
     set({ plan: next });
-    savePlan(next);
+    savePlan(currentUserId, next);
   },
+
   addDay: () => {
-    const { plan } = get();
+    const { currentUserId, plan } = get();
     const nextDayNum = plan.days.length + 1;
     const newDay = {
       dayNumber: nextDayNum,
@@ -75,20 +112,22 @@ export const useTripPlannerStore = create<TripPlannerStore>((set, get) => ({
     };
     const next = { ...plan, days: [...plan.days, newDay] };
     set({ plan: next });
-    savePlan(next);
+    savePlan(currentUserId, next);
   },
+
   removeDay: (dayNumber) => {
-    const { plan } = get();
+    const { currentUserId, plan } = get();
     if (plan.days.length <= 1) return;
     const filtered = plan.days
       .filter((d) => d.dayNumber !== dayNumber)
       .map((d, idx) => ({ ...d, dayNumber: idx + 1 }));
     const next = { ...plan, days: filtered };
     set({ plan: next });
-    savePlan(next);
+    savePlan(currentUserId, next);
   },
+
   addItemToDay: (dayNumber, item) => {
-    const { plan } = get();
+    const { currentUserId, plan } = get();
     const newItem: TripPlannerItem = { ...item, id: "item-" + Date.now() };
     const nextDays = plan.days.map((d) => {
       if (d.dayNumber === dayNumber) {
@@ -98,10 +137,11 @@ export const useTripPlannerStore = create<TripPlannerStore>((set, get) => ({
     });
     const next = { ...plan, days: nextDays };
     set({ plan: next });
-    savePlan(next);
+    savePlan(currentUserId, next);
   },
+
   removeItemFromDay: (dayNumber, itemId) => {
-    const { plan } = get();
+    const { currentUserId, plan } = get();
     const nextDays = plan.days.map((d) => {
       if (d.dayNumber === dayNumber) {
         return { ...d, items: d.items.filter((i) => i.id !== itemId) };
@@ -110,11 +150,13 @@ export const useTripPlannerStore = create<TripPlannerStore>((set, get) => ({
     });
     const next = { ...plan, days: nextDays };
     set({ plan: next });
-    savePlan(next);
+    savePlan(currentUserId, next);
   },
+
   resetPlan: () => {
+    const { currentUserId } = get();
     const newPlan = createInitialPlan();
     set({ plan: newPlan });
-    savePlan(newPlan);
+    savePlan(currentUserId, newPlan);
   },
 }));

@@ -159,7 +159,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenSearch }) => {
                   )}
                 >
                   <img
-                    src={user.avatar || "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=100&q=80"}
+                    src={user.avatar || `https://api.dicebear.com/7.x/avataaars/svg?seed=${encodeURIComponent(user.name)}`}
                     alt={user.name}
                     className="w-8 h-8 rounded-full object-cover border-2 border-[#0F766E]"
                   />

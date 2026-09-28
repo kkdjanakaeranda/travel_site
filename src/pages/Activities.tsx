@@ -3,6 +3,7 @@ import { activityService } from "../services/activityService";
 import { Activity, ActivityCategory } from "../types";
 import { ActivityCard } from "../components/travel/ActivityCard";
 import { LoadingSpinner } from "../components/common/LoadingSpinner";
+import { EmptyState } from "../components/common/EmptyState";
 import { Search } from "lucide-react";
 import { updateSEO } from "../utils/seo";
 
@@ -74,6 +75,16 @@ export const Activities: React.FC = () => {
 
         {loading ? (
           <LoadingSpinner text="Loading excursions..." />
+        ) : activities.length === 0 ? (
+          <EmptyState
+            title="No activities found"
+            description="No excursions match your current filter or keyword. Try selecting 'All' or clearing your search."
+            actionText="Reset Filters"
+            onAction={() => {
+              setSelectedCat("All");
+              setSearch("");
+            }}
+          />
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 sm:gap-8">
             {activities.map((act) => (

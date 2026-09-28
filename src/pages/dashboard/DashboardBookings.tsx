@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { Calendar, MapPin, Download, XCircle, ArrowRight } from "lucide-react";
 import { bookingService } from "../../services/bookingService";
 import { Booking } from "../../types";
@@ -15,6 +15,7 @@ export const DashboardBookings: React.FC = () => {
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [loading, setLoading] = useState(true);
   const { addToast } = useToastStore();
+  const navigate = useNavigate();
 
   const fetchBookings = async () => {
     setLoading(true);
@@ -46,7 +47,7 @@ export const DashboardBookings: React.FC = () => {
         title="No Bookings Found"
         description="You have not booked any expeditions yet. Discover your next journey across Sri Lanka or global sanctuaries."
         actionText="Browse Tours"
-        onAction={() => window.location.assign("/tours")}
+        onAction={() => navigate("/tours")}
       />
     );
   }
