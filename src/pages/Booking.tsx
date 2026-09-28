@@ -155,7 +155,9 @@ export const Booking: React.FC = () => {
       setCardCvc("");
 
       addToast("Your journey has been confirmed!", "success");
-      navigate("/booking/success", { state: { booking: newBooking } });
+      navigate(`/booking/success?ref=${encodeURIComponent(newBooking.bookingNumber || newBooking.id)}`, {
+        state: { booking: newBooking },
+      });
     } catch {
       addToast("Failed to process reservation. Please try again.", "error");
     } finally {

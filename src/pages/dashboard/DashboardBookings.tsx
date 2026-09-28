@@ -91,7 +91,7 @@ export const DashboardBookings: React.FC = () => {
                 </div>
                 <h3 className="text-base font-bold text-slate-900">{b.tourTitle}</h3>
                 <p className="text-xs text-slate-500 flex items-center justify-center sm:justify-start gap-1">
-                  <Calendar className="w-3.5 h-3.5 text-[#0F766E]" /> {b.travelDate} • {b.travellers.adults} Adults
+                  <Calendar className="w-3.5 h-3.5 text-[#0F766E]" /> {b.travelDate} • {b.travellers?.adults ?? (b as any).adults ?? 1} Adults
                 </p>
               </div>
             </div>

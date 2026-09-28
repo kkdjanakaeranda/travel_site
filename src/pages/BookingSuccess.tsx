@@ -1,18 +1,40 @@
-import React from "react";
-import { useLocation, Link } from "react-router-dom";
+import React, { useState, useEffect } from "react";
+import { useLocation, useSearchParams, Link } from "react-router-dom";
 import { CheckCircle2, Download, ArrowRight, Home } from "lucide-react";
 import { Booking } from "../types";
 import { formatPrice } from "../utils/formatters";
 import { Button } from "../components/common/Button";
+import { LoadingSpinner } from "../components/common/LoadingSpinner";
 import { useToastStore } from "../stores/useToastStore";
 import { useAuthStore } from "../stores/useAuthStore";
+import { bookingService } from "../services/bookingService";
 import { downloadBookingReceipt } from "../utils/receiptGenerator";
 
 export const BookingSuccess: React.FC = () => {
   const location = useLocation();
-  const booking = (location.state as { booking?: Booking })?.booking;
+  const [searchParams] = useSearchParams();
+  const initialBooking = (location.state as { booking?: Booking })?.booking || null;
+
+  const [booking, setBooking] = useState<Booking | null>(initialBooking);
+  const [loading, setLoading] = useState<boolean>(!initialBooking && Boolean(searchParams.get("ref") || searchParams.get("id")));
+
   const { addToast } = useToastStore();
   const { isAuthenticated } = useAuthStore();
+
+  useEffect(() => {
+    if (!booking) {
+      const ref = searchParams.get("ref") || searchParams.get("id");
+      if (ref) {
+        setLoading(true);
+        bookingService.getBookingById(ref)
+          .then((b) => {
+            if (b) setBooking(b);
+          })
+          .catch(() => {})
+          .finally(() => setLoading(false));
+      }
+    }
+  }, [booking, searchParams]);
 
   const handleDownload = () => {
     if (booking) {
@@ -20,6 +42,10 @@ export const BookingSuccess: React.FC = () => {
       addToast("Confirmation receipt voucher downloaded successfully!", "success");
     }
   };
+
+  if (loading) {
+    return <LoadingSpinner text="Retrieving reservation confirmation..." className="min-h-screen" />;
+  }
 
   if (!booking) {
     return (
@@ -44,6 +70,9 @@ export const BookingSuccess: React.FC = () => {
     );
   }
 
+  const adultsCount = booking.travellers?.adults ?? (booking as any).adults ?? 1;
+  const childrenCount = booking.travellers?.children ?? (booking as any).children ?? 0;
+
   return (
     <div className="pt-24 pb-20 min-h-screen bg-[#F8FAFC]">
       <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -60,7 +89,7 @@ export const BookingSuccess: React.FC = () => {
               Your Expedition Is Booked!
             </h1>
             <p className="text-xs text-slate-400 mt-2">
-              Booking Ref: <span className="font-mono font-bold text-slate-800">{booking.bookingNumber}</span>
+              Booking Ref: <span className="font-mono font-bold text-slate-800">{booking.bookingNumber || booking.id}</span>
             </p>
           </div>
 
@@ -71,21 +100,21 @@ export const BookingSuccess: React.FC = () => {
             <div className="space-y-2 text-xs sm:text-sm text-slate-600">
               <div className="flex justify-between">
                 <span className="text-slate-400">Expedition:</span>
-                <span className="font-bold text-slate-900">{booking.tourTitle}</span>
+                <span className="font-bold text-slate-900">{booking.tourTitle || "Expedition Tour"}</span>
               </div>
               <div className="flex justify-between">
                 <span className="text-slate-400">Departure Date:</span>
-                <span className="font-semibold text-slate-800">{booking.travelDate}</span>
+                <span className="font-semibold text-slate-800">{booking.travelDate || "Confirmed"}</span>
               </div>
               <div className="flex justify-between">
                 <span className="text-slate-400">Guests:</span>
                 <span className="font-semibold text-slate-800">
-                  {booking.travellers.adults} Adults {booking.travellers.children ? `, ${booking.travellers.children} Children` : ""}
+                  {adultsCount} Adult{adultsCount !== 1 ? "s" : ""}{childrenCount > 0 ? `, ${childrenCount} Child${childrenCount !== 1 ? "ren" : ""}` : ""}
                 </span>
               </div>
               <div className="flex justify-between pt-3 border-t border-slate-200">
                 <span className="font-bold text-slate-900">Total Investment Paid:</span>
-                <span className="text-lg font-bold text-[#0F766E]">{formatPrice(booking.totalAmount)}</span>
+                <span className="text-lg font-bold text-[#0F766E]">{formatPrice(booking.totalAmount || 0)}</span>
               </div>
             </div>
           </div>

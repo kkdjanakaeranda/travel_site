@@ -13,6 +13,17 @@ try {
 // In-memory transient fallback (never persists PII to local disk)
 let inMemoryBookings: Booking[] = [];
 
+function normalizeBooking(b: any): Booking {
+  if (!b) return b;
+  return {
+    ...b,
+    travellers: b.travellers || {
+      adults: Number(b.adults) || 1,
+      children: Number(b.children) || 0,
+    },
+  };
+}
+
 function getStoredBookings(): Booking[] {
   return inMemoryBookings;
 }
@@ -41,10 +52,10 @@ export const bookingService = {
   async createBooking(payload: CreateBookingPayload): Promise<Booking> {
     try {
       const created = await apiClient.post<Booking>("/bookings", payload);
-      // Also cache in localStorage for instant offline access
+      const normalized = normalizeBooking(created);
       const current = getStoredBookings();
-      saveBookings([created, ...current]);
-      return created;
+      saveBookings([normalized, ...current]);
+      return normalized;
     } catch {
       const randomSuffix = Math.floor(1000 + Math.random() * 9000);
       const newBooking: Booking = {
@@ -67,7 +78,9 @@ export const bookingService = {
     try {
       const bookings = await apiClient.get<Booking[]>("/bookings/my-bookings");
       if (Array.isArray(bookings)) {
-        return bookings.filter((b) => b.userId === userId || !b.userId);
+        return bookings
+          .map(normalizeBooking)
+          .filter((b) => b.userId === userId || !b.userId);
       }
       return [];
     } catch {
@@ -81,23 +94,26 @@ export const bookingService = {
       const endpoint = guestEmail
         ? `/bookings/${id}?email=${encodeURIComponent(guestEmail)}`
         : `/bookings/${id}`;
-      return await apiClient.get<Booking>(endpoint);
+      const found = await apiClient.get<Booking>(endpoint);
+      return normalizeBooking(found);
     } catch {
       const all = getStoredBookings();
-      return all.find((b) => b.id === id || b.bookingNumber === id) || null;
+      const match = all.find((b) => b.id === id || b.bookingNumber === id) || null;
+      return normalizeBooking(match);
     }
   },
 
   async cancelBooking(bookingId: string): Promise<Booking> {
     try {
       const updated = await apiClient.patch<Booking>(`/bookings/${bookingId}/cancel`);
+      const normalized = normalizeBooking(updated);
       const all = getStoredBookings();
       const idx = all.findIndex((b) => b.id === bookingId);
       if (idx !== -1) {
         all[idx].status = "Cancelled";
         saveBookings(all);
       }
-      return updated;
+      return normalized;
     } catch {
       const all = getStoredBookings();
       const target = all.find((b) => b.id === bookingId);

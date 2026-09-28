@@ -58,8 +58,8 @@ export function App() {
           <Route path="/contact" element={<Contact />} />
 
           {/* Booking & Itinerary Routes */}
-          <Route path="/booking/:tourId" element={<Booking />} />
           <Route path="/booking/success" element={<BookingSuccess />} />
+          <Route path="/booking/:tourId" element={<Booking />} />
           <Route path="/trip-planner" element={<TripPlanner />} />
           <Route path="/wishlist" element={<Wishlist />} />
 

@@ -102,7 +102,7 @@ export const DashboardOverview: React.FC = () => {
               </p>
               <div className="flex flex-wrap items-center justify-center sm:justify-start gap-4 text-xs text-slate-600 pt-2">
                 <span>Date: <strong>{upcomingBooking.travelDate}</strong></span>
-                <span>Guests: <strong>{upcomingBooking.travellers.adults} Adults</strong></span>
+                <span>Guests: <strong>{upcomingBooking.travellers?.adults ?? (upcomingBooking as any).adults ?? 1} Adults</strong></span>
                 <span>Ref: <strong className="font-mono text-slate-800">{upcomingBooking.bookingNumber}</strong></span>
               </div>
             </div>

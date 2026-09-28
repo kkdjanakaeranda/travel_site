@@ -6,6 +6,17 @@ import { optionalAuth, requireAuth, AuthRequest } from "../middleware/auth.js";
 
 const router = Router();
 
+function formatBooking(booking: any) {
+  if (!booking) return booking;
+  return {
+    ...booking,
+    travellers: {
+      adults: booking.adults ?? 1,
+      children: booking.children ?? 0,
+    },
+  };
+}
+
 // Get bookings for logged in user
 router.get("/my-bookings", requireAuth, async (req: AuthRequest, res) => {
   try {
@@ -13,7 +24,7 @@ router.get("/my-bookings", requireAuth, async (req: AuthRequest, res) => {
       where: { userId: req.user!.id },
       orderBy: { createdAt: "desc" },
     });
-    return res.json(bookings);
+    return res.json(bookings.map(formatBooking));
   } catch (err: any) {
     return res.status(500).json({ error: err.message || "Failed to fetch bookings" });
   }
@@ -50,7 +61,7 @@ router.get("/:id", optionalAuth, async (req: AuthRequest, res) => {
       });
     }
 
-    return res.json(booking);
+    return res.json(formatBooking(booking));
   } catch (err: any) {
     return res.status(500).json({ error: err.message || "Failed to fetch booking" });
   }
@@ -159,7 +170,7 @@ router.post("/", optionalAuth, async (req: AuthRequest, res) => {
       },
     });
 
-    return res.status(201).json(booking);
+    return res.status(201).json(formatBooking(booking));
   } catch (err: any) {
     return res.status(500).json({ error: err.message || "Failed to create booking" });
   }
@@ -185,7 +196,7 @@ router.patch("/:id/cancel", requireAuth, async (req: AuthRequest, res) => {
       data: { status: "Cancelled" },
     });
 
-    return res.json(updated);
+    return res.json(formatBooking(updated));
   } catch (err: any) {
     return res.status(500).json({ error: err.message || "Failed to cancel booking" });
   }
