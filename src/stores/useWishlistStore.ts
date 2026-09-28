@@ -25,6 +25,7 @@ interface WishlistStore extends WishlistData {
   removeHotel: (id: string) => void;
   clearWishlist: () => void;
   totalWishlistCount: () => number;
+  migrateGuestWishlistToUser: (userId: string) => Promise<void>;
 }
 
 const LEGACY_STORAGE_KEY = "wanderluxe_wishlist";
@@ -116,6 +117,36 @@ export const useWishlistStore = create<WishlistStore>((set, get) => ({
         }
       }).catch(() => {});
     }
+  },
+
+  migrateGuestWishlistToUser: async (userId: string) => {
+    const guestData = loadSaved(null);
+    const hasGuestItems =
+      guestData.tours.length > 0 ||
+      guestData.destinations.length > 0 ||
+      guestData.activities.length > 0 ||
+      guestData.hotels.length > 0;
+
+    if (hasGuestItems) {
+      const userData = loadSaved(userId);
+      const merged: WishlistData = {
+        tours: Array.from(new Set([...userData.tours, ...guestData.tours])),
+        destinations: Array.from(new Set([...userData.destinations, ...guestData.destinations])),
+        activities: Array.from(new Set([...userData.activities, ...guestData.activities])),
+        hotels: Array.from(new Set([...userData.hotels, ...guestData.hotels])),
+      };
+      save(userId, merged);
+      for (const tourId of guestData.tours) {
+        if (!userData.tours.includes(tourId)) {
+          wishlistService.toggleTour(tourId).catch(() => {});
+        }
+      }
+      try {
+        localStorage.removeItem("wanderluxe_wishlist_guest");
+      } catch {}
+    }
+
+    get().loadWishlistForUser(userId);
   },
 
   toggleTour: (id) => {

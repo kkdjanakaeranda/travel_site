@@ -1,5 +1,6 @@
 import express from "express";
 import cors from "cors";
+import cookieParser from "cookie-parser";
 import dotenv from "dotenv";
 
 import destinationsRouter from "./routes/destinations.js";
@@ -20,10 +21,11 @@ const app = express();
 // Middleware
 app.use(
   cors({
-    origin: [CORS_ORIGIN, "http://localhost:3000", "http://127.0.0.1:5173"],
+    origin: [CORS_ORIGIN, "http://localhost:5173", "http://127.0.0.1:5173", "http://localhost:3000"],
     credentials: true,
   })
 );
+app.use(cookieParser());
 app.use(express.json({ limit: "10mb" }));
 
 // Request Logger

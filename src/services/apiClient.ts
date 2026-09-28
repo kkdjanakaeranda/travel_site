@@ -12,10 +12,22 @@ export class ApiError extends Error {
   }
 }
 
+// Clean up any legacy exposed JWT token from browser localStorage
+try {
+  localStorage.removeItem("wanderluxe_auth_token");
+} catch {
+  // Storage unavailable
+}
+
+let inMemoryToken: string | null = null;
+
+export function setAuthToken(token: string | null) {
+  inMemoryToken = token;
+}
+
 function getAuthHeader(): Record<string, string> {
-  const token = localStorage.getItem("wanderluxe_auth_token");
-  if (token) {
-    return { Authorization: `Bearer ${token}` };
+  if (inMemoryToken) {
+    return { Authorization: `Bearer ${inMemoryToken}` };
   }
   return {};
 }
@@ -38,6 +50,7 @@ export const apiClient = {
     try {
       const response = await fetch(url, {
         ...options,
+        credentials: "include", // Ensures httpOnly session cookies are transmitted
         headers,
       });
 

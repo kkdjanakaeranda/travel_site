@@ -19,6 +19,14 @@ const loginSchema = z.object({
   password: z.string().min(1),
 });
 
+const getCookieOptions = () => ({
+  httpOnly: true,
+  secure: process.env.NODE_ENV === "production",
+  sameSite: (process.env.NODE_ENV === "production" ? "strict" : "lax") as "strict" | "lax",
+  maxAge: 7 * 24 * 60 * 60 * 1000,
+  path: "/",
+});
+
 // Register
 router.post("/register", async (req, res) => {
   try {
@@ -43,6 +51,8 @@ router.post("/register", async (req, res) => {
       JWT_SECRET,
       { expiresIn: "7d" }
     );
+
+    res.cookie("token", token, getCookieOptions());
 
     const { password: _, ...userWithoutPassword } = user;
     return res.status(201).json({ token, user: userWithoutPassword });
@@ -74,6 +84,8 @@ router.post("/login", async (req, res) => {
       { expiresIn: "7d" }
     );
 
+    res.cookie("token", token, getCookieOptions());
+
     const { password: _, ...userWithoutPassword } = user;
     return res.json({ token, user: userWithoutPassword });
   } catch (err: any) {
@@ -82,6 +94,17 @@ router.post("/login", async (req, res) => {
     }
     return res.status(500).json({ error: err.message || "Failed to sign in" });
   }
+});
+
+// Logout
+router.post("/logout", (req, res) => {
+  res.clearCookie("token", {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: (process.env.NODE_ENV === "production" ? "strict" : "lax") as "strict" | "lax",
+    path: "/",
+  });
+  return res.json({ success: true, message: "Logged out successfully" });
 });
 
 // Forgot Password Request

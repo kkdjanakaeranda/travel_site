@@ -13,13 +13,23 @@ export interface AuthRequest extends Request {
   user?: AuthenticatedUser;
 }
 
-export function requireAuth(req: AuthRequest, res: Response, next: NextFunction) {
+function extractToken(req: Request): string | null {
+  if (req.cookies && req.cookies.token) {
+    return req.cookies.token;
+  }
   const authHeader = req.headers.authorization;
-  if (!authHeader || !authHeader.startsWith("Bearer ")) {
+  if (authHeader && authHeader.startsWith("Bearer ")) {
+    return authHeader.split(" ")[1];
+  }
+  return null;
+}
+
+export function requireAuth(req: AuthRequest, res: Response, next: NextFunction) {
+  const token = extractToken(req);
+  if (!token) {
     return res.status(401).json({ error: "Authentication required. Please login." });
   }
 
-  const token = authHeader.split(" ")[1];
   try {
     const decoded = jwt.verify(token, JWT_SECRET) as AuthenticatedUser;
     req.user = decoded;
@@ -30,9 +40,8 @@ export function requireAuth(req: AuthRequest, res: Response, next: NextFunction)
 }
 
 export function optionalAuth(req: AuthRequest, res: Response, next: NextFunction) {
-  const authHeader = req.headers.authorization;
-  if (authHeader && authHeader.startsWith("Bearer ")) {
-    const token = authHeader.split(" ")[1];
+  const token = extractToken(req);
+  if (token) {
     try {
       const decoded = jwt.verify(token, JWT_SECRET) as AuthenticatedUser;
       req.user = decoded;

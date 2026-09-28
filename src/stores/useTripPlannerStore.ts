@@ -13,6 +13,7 @@ interface TripPlannerStore {
   addItemToDay: (dayNumber: number, item: Omit<TripPlannerItem, "id">) => void;
   removeItemFromDay: (dayNumber: number, itemId: string) => void;
   resetPlan: () => void;
+  migrateGuestPlanToUser: (userId: string) => Promise<void>;
 }
 
 const createInitialPlan = (): TripPlan => ({
@@ -101,6 +102,23 @@ export const useTripPlannerStore = create<TripPlannerStore>((set, get) => ({
         }
       }).catch(() => {});
     }
+  },
+
+  migrateGuestPlanToUser: async (userId: string) => {
+    const guestPlan = loadPlan(null);
+    const hasGuestWork =
+      (guestPlan.days && guestPlan.days.some((d) => d.items.length > 0)) ||
+      Boolean(guestPlan.startDate) ||
+      guestPlan.destination !== "Sri Lanka";
+
+    if (hasGuestWork) {
+      const userPlan = { ...guestPlan, id: "plan-" + Date.now() };
+      savePlan(userId, userPlan);
+      try {
+        localStorage.removeItem("wanderluxe_trip_plan_guest");
+      } catch {}
+    }
+    get().loadPlanForUser(userId);
   },
 
   setDestination: (destination) => {

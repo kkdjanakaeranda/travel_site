@@ -57,9 +57,7 @@ export const Contact: React.FC = () => {
 
   const onSubmit = (data: ContactFormData) => {
     try {
-      const existingRaw = localStorage.getItem("wanderluxe_inquiries");
-      const existing = existingRaw ? JSON.parse(existingRaw) : [];
-      localStorage.setItem("wanderluxe_inquiries", JSON.stringify([{ ...data, timestamp: new Date().toISOString() }, ...existing]));
+      localStorage.removeItem("wanderluxe_inquiries");
     } catch {
       // Safe fallback
     }

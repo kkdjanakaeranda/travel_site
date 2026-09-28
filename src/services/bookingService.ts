@@ -3,31 +3,22 @@ import { apiClient } from "./apiClient";
 
 const STORAGE_KEY = "wanderluxe_user_bookings";
 
+// Scrub any legacy plain-text booking PII from browser localStorage
+try {
+  localStorage.removeItem(STORAGE_KEY);
+} catch {
+  // Storage unavailable
+}
+
+// In-memory transient fallback (never persists PII to local disk)
+let inMemoryBookings: Booking[] = [];
+
 function getStoredBookings(): Booking[] {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return [];
-    const parsed = JSON.parse(raw);
-    if (!Array.isArray(parsed)) return [];
-    // Scrub any legacy hardcoded demo bookings from local memory
-    const cleaned = parsed.filter(
-      (b: Booking) => b.id !== "bkg-101" && b.id !== "bkg-102" && b.userId !== "user-1"
-    );
-    if (cleaned.length !== parsed.length) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(cleaned));
-    }
-    return cleaned;
-  } catch {
-    return [];
-  }
+  return inMemoryBookings;
 }
 
 function saveBookings(bookings: Booking[]) {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(bookings));
-  } catch (err) {
-    console.error("Failed to save bookings", err);
-  }
+  inMemoryBookings = bookings;
 }
 
 export interface CreateBookingPayload {

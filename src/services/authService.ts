@@ -1,8 +1,7 @@
 import { User } from "../types";
-import { apiClient, ApiError } from "./apiClient";
+import { apiClient, ApiError, setAuthToken } from "./apiClient";
 
 const AUTH_USER_KEY = "wanderluxe_auth_user";
-const AUTH_TOKEN_KEY = "wanderluxe_auth_token";
 
 export const authService = {
   async login(email: string, password: string): Promise<{ user: User; token: string }> {
@@ -11,8 +10,9 @@ export const authService = {
         email,
         password,
       });
+      // Set token in memory for any components/interceptors that read it
+      setAuthToken(res.token);
       localStorage.setItem(AUTH_USER_KEY, JSON.stringify(res.user));
-      localStorage.setItem(AUTH_TOKEN_KEY, res.token);
       return res;
     } catch (err: any) {
       // Re-throw authentication/validation errors from backend
@@ -34,8 +34,8 @@ export const authService = {
         joinedDate: new Date().toLocaleDateString("en-US", { month: "long", year: "numeric" }),
       };
       const token = "session-token-" + Date.now();
+      setAuthToken(token);
       localStorage.setItem(AUTH_USER_KEY, JSON.stringify(user));
-      localStorage.setItem(AUTH_TOKEN_KEY, token);
       return { user, token };
     }
   },
@@ -47,8 +47,8 @@ export const authService = {
         email,
         password,
       });
+      setAuthToken(res.token);
       localStorage.setItem(AUTH_USER_KEY, JSON.stringify(res.user));
-      localStorage.setItem(AUTH_TOKEN_KEY, res.token);
       return res;
     } catch (err: any) {
       if (err instanceof ApiError && err.status !== 0) {
@@ -67,24 +67,25 @@ export const authService = {
         joinedDate: new Date().toLocaleDateString("en-US", { month: "long", year: "numeric" }),
       };
       const token = "session-token-" + Date.now();
+      setAuthToken(token);
       localStorage.setItem(AUTH_USER_KEY, JSON.stringify(user));
-      localStorage.setItem(AUTH_TOKEN_KEY, token);
       return { user, token };
     }
   },
 
   async getCurrentUser(): Promise<User | null> {
-    const token = localStorage.getItem(AUTH_TOKEN_KEY);
-    if (token && !token.startsWith("session-token-") && !token.startsWith("mock-jwt-token-")) {
-      try {
-        const user = await apiClient.get<User>("/auth/me");
+    // 1. Try authenticating against server via httpOnly session cookie
+    try {
+      const user = await apiClient.get<User>("/auth/me");
+      if (user && user.id) {
         localStorage.setItem(AUTH_USER_KEY, JSON.stringify(user));
         return user;
-      } catch {
-        // Fall back to cached user in localStorage
       }
+    } catch {
+      // Server not reachable or session expired/unauthenticated
     }
 
+    // 2. Check offline cached session if server is offline
     try {
       const raw = localStorage.getItem(AUTH_USER_KEY);
       if (!raw) return null;
@@ -92,7 +93,6 @@ export const authService = {
       // Clean legacy hardcoded demo user from local memory
       if (parsed.id === "user-1" || parsed.email === "alexander@example.com") {
         localStorage.removeItem(AUTH_USER_KEY);
-        localStorage.removeItem(AUTH_TOKEN_KEY);
         return null;
       }
       return parsed;
@@ -116,7 +116,17 @@ export const authService = {
   },
 
   async logout(): Promise<void> {
+    try {
+      await apiClient.post("/auth/logout");
+    } catch {
+      // Best effort server cookie clear
+    }
+    setAuthToken(null);
     localStorage.removeItem(AUTH_USER_KEY);
-    localStorage.removeItem(AUTH_TOKEN_KEY);
+    try {
+      localStorage.removeItem("wanderluxe_auth_token");
+    } catch {
+      // Ignore
+    }
   },
 };

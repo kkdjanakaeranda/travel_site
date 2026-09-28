@@ -36,15 +36,19 @@ export const useAuthStore = create<AuthStore>((set) => ({
   login: async (email, password) => {
     const { user } = await authService.login(email, password);
     set({ user, isAuthenticated: true });
-    useWishlistStore.getState().loadWishlistForUser(user.id);
-    useTripPlannerStore.getState().loadPlanForUser(user.id);
+    await Promise.all([
+      useWishlistStore.getState().migrateGuestWishlistToUser(user.id),
+      useTripPlannerStore.getState().migrateGuestPlanToUser(user.id),
+    ]);
   },
 
   register: async (name, email, password) => {
     const { user } = await authService.register(name, email, password);
     set({ user, isAuthenticated: true });
-    useWishlistStore.getState().loadWishlistForUser(user.id);
-    useTripPlannerStore.getState().loadPlanForUser(user.id);
+    await Promise.all([
+      useWishlistStore.getState().migrateGuestWishlistToUser(user.id),
+      useTripPlannerStore.getState().migrateGuestPlanToUser(user.id),
+    ]);
   },
 
   updateProfile: async (data) => {
