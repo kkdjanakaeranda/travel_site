@@ -18,17 +18,18 @@ export const DashboardBookings: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const { addToast } = useToastStore();
   const navigate = useNavigate();
+  const isAdmin = user?.role === "admin";
 
   const fetchBookings = async () => {
     setLoading(true);
-    const data = user?.id ? await bookingService.getUserBookings(user.id) : [];
+    const data = user?.id ? await bookingService.getUserBookings(user.id, isAdmin) : [];
     setBookings(data);
     setLoading(false);
   };
 
   useEffect(() => {
     fetchBookings();
-  }, [user]);
+  }, [user, isAdmin]);
 
   const handleCancel = async (id: string) => {
     if (!window.confirm("Are you sure you wish to cancel this reservation?")) return;
@@ -41,13 +42,17 @@ export const DashboardBookings: React.FC = () => {
     }
   };
 
-  if (loading) return <LoadingSpinner text="Loading your reservations..." />;
+  if (loading) return <LoadingSpinner text="Loading reservations..." />;
 
   if (bookings.length === 0) {
     return (
       <EmptyState
-        title="No Bookings Found"
-        description="You have not booked any expeditions yet. Discover your next journey across Sri Lanka or global sanctuaries."
+        title={isAdmin ? "No Platform Bookings Found" : "No Bookings Found"}
+        description={
+          isAdmin
+            ? "No traveler reservations have been placed on the platform database yet."
+            : "You have not booked any expeditions yet. Discover your next journey across Sri Lanka or global sanctuaries."
+        }
         actionText="Browse Tours"
         onAction={() => navigate("/tours")}
       />
@@ -58,8 +63,14 @@ export const DashboardBookings: React.FC = () => {
     <div className="space-y-6">
       <div className="flex items-center justify-between pb-2 border-b border-slate-200">
         <div>
-          <h2 className="text-xl font-bold font-display text-slate-900">My Expeditions & Bookings</h2>
-          <p className="text-xs text-slate-500">Track departure dates, guest numbers, and vouchers.</p>
+          <h2 className="text-xl font-bold font-display text-slate-900">
+            {isAdmin ? "All Platform Reservations" : "My Expeditions & Bookings"}
+          </h2>
+          <p className="text-xs text-slate-500">
+            {isAdmin
+              ? "Oversee and manage customer bookings submitted across the WanderLuxe platform."
+              : "Track departure dates, guest numbers, and vouchers."}
+          </p>
         </div>
         <span className="text-xs font-semibold text-slate-600">{bookings.length} reservations</span>
       </div>
@@ -75,7 +86,7 @@ export const DashboardBookings: React.FC = () => {
                 <ImageWithFallback src={b.tourImage} alt={b.tourTitle} className="w-full h-full object-cover" />
               </div>
               <div className="space-y-1">
-                <div className="flex items-center gap-2 justify-center sm:justify-start">
+                <div className="flex flex-wrap items-center gap-2 justify-center sm:justify-start">
                   <span className="font-mono text-xs font-bold text-slate-400">{b.bookingNumber}</span>
                   <span
                     className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase ${
@@ -88,6 +99,11 @@ export const DashboardBookings: React.FC = () => {
                   >
                     {b.status}
                   </span>
+                  {isAdmin && (
+                    <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-50 text-amber-800 border border-amber-200">
+                      Traveler: {(b.travellerDetails as any)?.firstName ? `${(b.travellerDetails as any).firstName} ${(b.travellerDetails as any).lastName}` : (b as any).user?.name || "Guest"}
+                    </span>
+                  )}
                 </div>
                 <h3 className="text-base font-bold text-slate-900">{b.tourTitle}</h3>
                 <p className="text-xs text-slate-500 flex items-center justify-center sm:justify-start gap-1">

@@ -21,9 +21,11 @@ export const DashboardLayout: React.FC = () => {
     navigate("/login");
   };
 
+  const isAdmin = user?.role === "admin";
+
   const navItems = [
-    { label: "Overview", path: "/dashboard", icon: Compass, end: true },
-    { label: "My Bookings", path: "/dashboard/bookings", icon: Calendar },
+    { label: isAdmin ? "Admin Overview" : "Overview", path: "/dashboard", icon: Compass, end: true },
+    { label: isAdmin ? "All Platform Bookings" : "My Bookings", path: "/dashboard/bookings", icon: Calendar },
     { label: "Saved Wishlist", path: "/dashboard/wishlist", icon: Heart },
     { label: "Custom Trips", path: "/dashboard/trip-planner", icon: Map },
     { label: "Profile", path: "/dashboard/profile", icon: User },
@@ -43,8 +45,14 @@ export const DashboardLayout: React.FC = () => {
           <div>
             <div className="flex items-center gap-2 justify-center sm:justify-start">
               <h1 className="text-2xl font-bold font-display text-slate-900">{user?.name || "Traveler"}</h1>
-              <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-teal-50 text-[#0F766E] border border-teal-200 capitalize">
-                {user?.role || "Member"}
+              <span
+                className={`px-2.5 py-0.5 rounded-full text-xs font-semibold capitalize ${
+                  isAdmin
+                    ? "bg-amber-100 text-amber-900 border border-amber-300 font-bold"
+                    : "bg-teal-50 text-[#0F766E] border border-teal-200"
+                }`}
+              >
+                {isAdmin ? "Platform Admin" : (user?.role || "Member")}
               </span>
             </div>
             <p className="text-sm text-slate-500 mt-1">{user?.email}</p>

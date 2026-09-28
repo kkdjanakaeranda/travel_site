@@ -17,11 +17,17 @@ function formatBooking(booking: any) {
   };
 }
 
-// Get bookings for logged in user
+// Get bookings for logged in user (or all bookings if admin)
 router.get("/my-bookings", requireAuth, async (req: AuthRequest, res) => {
   try {
+    const isAdmin = req.user?.role === "admin";
     const bookings = await prisma.booking.findMany({
-      where: { userId: req.user!.id },
+      where: isAdmin ? {} : { userId: req.user!.id },
+      include: {
+        user: {
+          select: { id: true, name: true, email: true },
+        },
+      },
       orderBy: { createdAt: "desc" },
     });
     return res.json(bookings.map(formatBooking));
@@ -180,11 +186,9 @@ router.post("/", optionalAuth, async (req: AuthRequest, res) => {
 router.patch("/:id/cancel", requireAuth, async (req: AuthRequest, res) => {
   try {
     const { id } = req.params;
+    const isAdmin = req.user?.role === "admin";
     const booking = await prisma.booking.findFirst({
-      where: {
-        id,
-        userId: req.user!.id,
-      },
+      where: isAdmin ? { id } : { id, userId: req.user!.id },
     });
 
     if (!booking) {

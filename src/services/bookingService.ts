@@ -73,18 +73,21 @@ export const bookingService = {
     }
   },
 
-  async getUserBookings(userId?: string): Promise<Booking[]> {
+  async getUserBookings(userId?: string, isAdmin?: boolean): Promise<Booking[]> {
     if (!userId) return [];
     try {
       const bookings = await apiClient.get<Booking[]>("/bookings/my-bookings");
       if (Array.isArray(bookings)) {
-        return bookings
-          .map(normalizeBooking)
-          .filter((b) => b.userId === userId || !b.userId);
+        const normalized = bookings.map(normalizeBooking);
+        if (isAdmin) {
+          return normalized;
+        }
+        return normalized.filter((b) => b.userId === userId || !b.userId);
       }
       return [];
     } catch {
       const all = getStoredBookings();
+      if (isAdmin) return all;
       return all.filter((b) => b.userId === userId);
     }
   },
