@@ -1,4 +1,5 @@
 import { Booking, TourAddOn, TravellerDetails } from "../types";
+import { apiClient } from "./apiClient";
 
 const STORAGE_KEY = "wanderluxe_user_bookings";
 
@@ -97,41 +98,66 @@ export interface CreateBookingPayload {
 
 export const bookingService = {
   async createBooking(payload: CreateBookingPayload): Promise<Booking> {
-    await new Promise((res) => setTimeout(res, 400));
-    const randomSuffix = Math.floor(1000 + Math.random() * 9000);
-    const newBooking: Booking = {
-      ...payload,
-      id: "bkg-" + Date.now(),
-      bookingNumber: "WL-2026-" + randomSuffix,
-      bookingDate: new Date().toISOString().split("T")[0],
-      status: "Confirmed",
-    };
+    try {
+      const created = await apiClient.post<Booking>("/bookings", payload);
+      // Also cache in localStorage for instant offline access
+      const current = getStoredBookings();
+      saveBookings([created, ...current]);
+      return created;
+    } catch {
+      const randomSuffix = Math.floor(1000 + Math.random() * 9000);
+      const newBooking: Booking = {
+        ...payload,
+        id: "bkg-" + Date.now(),
+        bookingNumber: "WL-2026-" + randomSuffix,
+        bookingDate: new Date().toISOString().split("T")[0],
+        status: "Confirmed",
+      };
 
-    const current = getStoredBookings();
-    const updated = [newBooking, ...current];
-    saveBookings(updated);
-    return newBooking;
+      const current = getStoredBookings();
+      const updated = [newBooking, ...current];
+      saveBookings(updated);
+      return newBooking;
+    }
   },
 
   async getUserBookings(userId: string): Promise<Booking[]> {
-    await new Promise((res) => setTimeout(res, 150));
-    const all = getStoredBookings();
-    return all.filter((b) => b.userId === userId || !b.userId || userId === "user-1");
+    try {
+      const bookings = await apiClient.get<Booking[]>("/bookings/my-bookings");
+      if (bookings && bookings.length > 0) return bookings;
+      return getStoredBookings();
+    } catch {
+      const all = getStoredBookings();
+      return all.filter((b) => b.userId === userId || !b.userId || userId === "user-1");
+    }
   },
 
   async getBookingById(id: string): Promise<Booking | null> {
-    await new Promise((res) => setTimeout(res, 100));
-    const all = getStoredBookings();
-    return all.find((b) => b.id === id || b.bookingNumber === id) || null;
+    try {
+      return await apiClient.get<Booking>(`/bookings/${id}`);
+    } catch {
+      const all = getStoredBookings();
+      return all.find((b) => b.id === id || b.bookingNumber === id) || null;
+    }
   },
 
   async cancelBooking(bookingId: string): Promise<Booking> {
-    await new Promise((res) => setTimeout(res, 200));
-    const all = getStoredBookings();
-    const target = all.find((b) => b.id === bookingId);
-    if (!target) throw new Error("Booking not found");
-    target.status = "Cancelled";
-    saveBookings(all);
-    return target;
+    try {
+      const updated = await apiClient.patch<Booking>(`/bookings/${bookingId}/cancel`);
+      const all = getStoredBookings();
+      const idx = all.findIndex((b) => b.id === bookingId);
+      if (idx !== -1) {
+        all[idx].status = "Cancelled";
+        saveBookings(all);
+      }
+      return updated;
+    } catch {
+      const all = getStoredBookings();
+      const target = all.find((b) => b.id === bookingId);
+      if (!target) throw new Error("Booking not found");
+      target.status = "Cancelled";
+      saveBookings(all);
+      return target;
+    }
   },
 };

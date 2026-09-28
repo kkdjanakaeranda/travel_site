@@ -1,0 +1,210 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String         @id @default(uuid())
+  name         String
+  email        String         @unique
+  password     String
+  avatar       String?
+  phone        String?
+  country      String?
+  bio          String?
+  role         String         @default("user")
+  joinedDate   DateTime       @default(now())
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+  bookings     Booking[]
+  wishlist     WishlistItem[]
+  tripPlans    TripPlan[]
+}
+
+model Destination {
+  id              String      @id
+  name            String
+  slug            String      @unique
+  country         String
+  region          String
+  image           String
+  gallery         Json        @default("[]")
+  description     String
+  shortDescription String
+  rating          Float
+  reviewCount     Int
+  tourCount       Int         @default(0)
+  startingPrice   Float
+  travelType      Json        @default("[]")
+  bestTimeToVisit String
+  topAttractions  Json        @default("[]")
+  thingsToDo      Json        @default("[]")
+  travelTips      Json        @default("[]")
+  faqs            Json        @default("[]")
+  featured        Boolean     @default(false)
+  createdAt       DateTime    @default(now())
+  tours           Tour[]
+  activities      Activity[]
+  hotels          Hotel[]
+}
+
+model Tour {
+  id              String         @id
+  title           String
+  slug            String         @unique
+  destinationId   String
+  destination     Destination    @relation(fields: [destinationId], references: [id], onDelete: Cascade)
+  destinationName String
+  country         String
+  location        String
+  images          Json           @default("[]")
+  description     String
+  shortDescription String
+  duration        String
+  durationDays    Int
+  price           Float
+  currency        String         @default("USD")
+  rating          Float
+  reviewCount     Int
+  maxGroupSize    Int
+  difficulty      String
+  category        String
+  languages       Json           @default("[]")
+  transportation  String
+  highlights      Json           @default("[]")
+  included        Json           @default("[]")
+  excluded        Json           @default("[]")
+  itinerary       Json           @default("[]")
+  availableDates  Json           @default("[]")
+  addOns          Json           @default("[]")
+  featured        Boolean        @default(false)
+  specialOffer    Json?
+  createdAt       DateTime       @default(now())
+  bookings        Booking[]
+  reviews         Review[]
+  wishlist        WishlistItem[]
+}
+
+model Activity {
+  id              String      @id
+  name            String
+  slug            String      @unique
+  destinationId   String
+  destination     Destination @relation(fields: [destinationId], references: [id], onDelete: Cascade)
+  destinationName String
+  category        String
+  image           String
+  location        String
+  duration        String
+  rating          Float
+  reviewCount     Int
+  price           Float
+  currency        String      @default("USD")
+  description     String
+  highlights      Json        @default("[]")
+  createdAt       DateTime    @default(now())
+}
+
+model Hotel {
+  id              String      @id
+  name            String
+  slug            String      @unique
+  destinationId   String
+  destination     Destination @relation(fields: [destinationId], references: [id], onDelete: Cascade)
+  destinationName String
+  image           String
+  gallery         Json        @default("[]")
+  location        String
+  rating          Float
+  reviewCount     Int
+  type            String
+  facilities      Json        @default("[]")
+  pricePerNight   Float
+  currency        String      @default("USD")
+  description     String
+  createdAt       DateTime    @default(now())
+}
+
+model Blog {
+  id              String      @id
+  title           String
+  slug            String      @unique
+  excerpt         String
+  content         String
+  category        String
+  image           String
+  authorName      String
+  authorAvatar    String
+  authorRole      String
+  date            String
+  readTime        String
+  tags            Json        @default("[]")
+  tableOfContents Json?
+  createdAt       DateTime    @default(now())
+}
+
+model Review {
+  id            String    @id @default(uuid())
+  authorName    String
+  authorCountry String
+  authorAvatar  String
+  rating        Int
+  date          String
+  comment       String
+  tourTitle     String?
+  tourId        String?
+  tour          Tour?     @relation(fields: [tourId], references: [id], onDelete: SetNull)
+  createdAt     DateTime  @default(now())
+}
+
+model Booking {
+  id               String   @id @default(uuid())
+  bookingNumber    String   @unique
+  userId           String
+  user             User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tourId           String
+  tour             Tour     @relation(fields: [tourId], references: [id], onDelete: Cascade)
+  tourTitle        String
+  tourImage        String
+  location         String
+  duration         String
+  travelDate       String
+  bookingDate      String
+  adults           Int
+  children         Int
+  status           String   @default("Confirmed")
+  basePrice        Float
+  addOns           Json     @default("[]")
+  totalAmount      Float
+  currency         String   @default("USD")
+  travellerDetails Json
+  createdAt        DateTime @default(now())
+}
+
+model WishlistItem {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tourId    String
+  tour      Tour     @relation(fields: [tourId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@unique([userId, tourId])
+}
+
+model TripPlan {
+  id          String   @id @default(uuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title       String
+  destination String
+  startDate   String
+  endDate     String
+  days        Json     @default("[]")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
