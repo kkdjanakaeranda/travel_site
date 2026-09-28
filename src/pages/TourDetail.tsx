@@ -19,6 +19,7 @@ import { TourCard } from "../components/travel/TourCard";
 import { StarRating } from "../components/common/StarRating";
 import { Button } from "../components/common/Button";
 import { LoadingSpinner } from "../components/common/LoadingSpinner";
+import { ImageWithFallback } from "../components/common/ImageWithFallback";
 import { formatPrice } from "../utils/formatters";
 import { useWishlistStore } from "../stores/useWishlistStore";
 import { useToastStore } from "../stores/useToastStore";
@@ -117,7 +118,7 @@ export const TourDetail: React.FC = () => {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-12">
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-4">
           <div className="lg:col-span-3 aspect-[16/9] rounded-3xl overflow-hidden shadow-soft-md bg-slate-900">
-            <img
+            <ImageWithFallback
               src={tour.images[selectedImage] || tour.images[0]}
               alt={tour.title}
               className="w-full h-full object-cover transition-all duration-300"
@@ -132,7 +133,7 @@ export const TourDetail: React.FC = () => {
                   selectedImage === idx ? "border-[#0F766E] ring-2 ring-teal-500/20" : "border-transparent opacity-70 hover:opacity-100"
                 }`}
               >
-                <img src={img} alt="" className="w-full h-full object-cover" />
+                <ImageWithFallback src={img} alt="" className="w-full h-full object-cover" />
               </button>
             ))}
           </div>

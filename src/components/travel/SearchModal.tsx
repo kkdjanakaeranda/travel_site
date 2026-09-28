@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { Search, X, MapPin, Compass, Activity, Hotel, BookOpen, ArrowRight } from "lucide-react";
 import { searchService, GlobalSearchResults } from "../../services/searchService";
 import { formatPrice } from "../../utils/formatters";
+import { ImageWithFallback } from "../common/ImageWithFallback";
 
 interface SearchModalProps {
   isOpen: boolean;
@@ -117,7 +118,9 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose }) => 
                         className="flex items-center justify-between p-3 rounded-2xl hover:bg-slate-50 transition-colors group"
                       >
                         <div className="flex items-center gap-3">
-                          <img src={t.images[0]} alt={t.title} className="w-12 h-12 rounded-xl object-cover" />
+                          <div className="w-12 h-12 rounded-xl overflow-hidden shrink-0">
+                            <ImageWithFallback src={t.images[0]} alt={t.title} className="w-full h-full object-cover" />
+                          </div>
                           <div>
                             <p className="text-sm font-bold text-slate-900 group-hover:text-[#0F766E] transition-colors">{t.title}</p>
                             <p className="text-xs text-slate-500">{t.duration} • {t.location}</p>
@@ -143,7 +146,9 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose }) => 
                         onClick={onClose}
                         className="flex items-center gap-3 p-2.5 rounded-2xl hover:bg-slate-50 transition-colors group"
                       >
-                        <img src={d.image} alt={d.name} className="w-10 h-10 rounded-xl object-cover" />
+                        <div className="w-10 h-10 rounded-xl overflow-hidden shrink-0">
+                          <ImageWithFallback src={d.image} alt={d.name} className="w-full h-full object-cover" />
+                        </div>
                         <div>
                           <p className="text-xs font-bold text-slate-900 group-hover:text-[#0284C7]">{d.name}</p>
                           <p className="text-[11px] text-slate-500">{d.country} • {d.tourCount} tours</p>
@@ -168,7 +173,9 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose }) => 
                         className="flex items-center justify-between p-2.5 rounded-2xl hover:bg-slate-50 transition-colors group"
                       >
                         <div className="flex items-center gap-3">
-                          <img src={a.image} alt={a.name} className="w-10 h-10 rounded-xl object-cover" />
+                          <div className="w-10 h-10 rounded-xl overflow-hidden shrink-0">
+                            <ImageWithFallback src={a.image} alt={a.name} className="w-full h-full object-cover" />
+                          </div>
                           <div>
                             <p className="text-xs font-bold text-slate-900 group-hover:text-[#F59E0B] transition-colors">{a.name}</p>
                             <p className="text-[11px] text-slate-500">{a.location} • {a.duration}</p>
@@ -195,7 +202,9 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose }) => 
                         className="flex items-center justify-between p-2.5 rounded-2xl hover:bg-slate-50 transition-colors group"
                       >
                         <div className="flex items-center gap-3">
-                          <img src={h.image} alt={h.name} className="w-10 h-10 rounded-xl object-cover" />
+                          <div className="w-10 h-10 rounded-xl overflow-hidden shrink-0">
+                            <ImageWithFallback src={h.image} alt={h.name} className="w-full h-full object-cover" />
+                          </div>
                           <div>
                             <p className="text-xs font-bold text-slate-900 group-hover:text-[#0F766E] transition-colors">{h.name}</p>
                             <p className="text-[11px] text-slate-500">{h.location} • {h.type}</p>
@@ -221,7 +230,9 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose }) => 
                         onClick={onClose}
                         className="flex items-center gap-3 p-2.5 rounded-2xl hover:bg-slate-50 transition-colors group"
                       >
-                        <img src={b.image} alt={b.title} className="w-10 h-10 rounded-xl object-cover" />
+                        <div className="w-10 h-10 rounded-xl overflow-hidden shrink-0">
+                          <ImageWithFallback src={b.image} alt={b.title} className="w-full h-full object-cover" />
+                        </div>
                         <div className="overflow-hidden">
                           <p className="text-xs font-bold text-slate-900 group-hover:text-[#0F766E] truncate">{b.title}</p>
                           <p className="text-[11px] text-slate-500">{b.category} • {b.readTime}</p>

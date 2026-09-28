@@ -1,30 +1,53 @@
 import React, { useState, useEffect } from "react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import * as z from "zod";
 import { Mail, Phone, MapPin, Clock, Send, CheckCircle2 } from "lucide-react";
 import { Button } from "../components/common/Button";
 import { Input } from "../components/common/Input";
 import { useToastStore } from "../stores/useToastStore";
 import { updateSEO } from "../utils/seo";
 
-export const Contact: React.FC = () => {
-  const [submitted, setSubmitted] = useState(false);
-  const [formData, setFormData] = useState({
-    name: "",
-    email: "",
-    phone: "",
-    subject: "Trip Inquiry",
-    message: "",
-  });
+const contactSchema = z.object({
+  name: z.string().min(2, "Full name is required"),
+  email: z.string().min(1, "Email is required").email("Valid email address is required"),
+  phone: z.string().optional(),
+  subject: z.string().default("Trip Inquiry"),
+  message: z.string().min(10, "Please provide at least 10 characters describing your inquiry"),
+});
 
+type ContactFormData = z.infer<typeof contactSchema>;
+
+export const Contact: React.FC = () => {
+  const [submittedName, setSubmittedName] = useState("");
+  const [submitted, setSubmitted] = useState(false);
   const { addToast } = useToastStore();
+
+  const {
+    register,
+    handleSubmit,
+    reset,
+    formState: { errors },
+  } = useForm<ContactFormData>({
+    resolver: zodResolver(contactSchema),
+    defaultValues: {
+      name: "",
+      email: "",
+      phone: "",
+      subject: "Trip Inquiry",
+      message: "",
+    },
+  });
 
   useEffect(() => {
     updateSEO("Contact Our Concierge | WanderLuxe", "Connect with our Colombo headquarters and global journey planners.");
   }, []);
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
+  const onSubmit = (data: ContactFormData) => {
+    setSubmittedName(data.name);
     setSubmitted(true);
     addToast("Your inquiry has been received! Our concierge will respond within 4 business hours.", "success");
+    reset();
   };
 
   return (
@@ -99,30 +122,28 @@ export const Contact: React.FC = () => {
                   </div>
                   <h3 className="text-2xl font-bold text-slate-900">Inquiry Dispatched!</h3>
                   <p className="text-sm text-slate-500 max-w-md mx-auto">
-                    Thank you, {formData.name}. Our senior travel designer has received your message and will provide customized guidance shortly.
+                    Thank you, {submittedName}. Our senior travel designer has received your message and will provide customized guidance shortly.
                   </p>
                   <Button variant="outline" onClick={() => setSubmitted(false)} className="mt-4">
                     Send Another Message
                   </Button>
                 </div>
               ) : (
-                <form onSubmit={handleSubmit} className="space-y-5">
+                <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
                   <h3 className="text-xl font-bold text-slate-900 mb-2">Send Us an Inquiry</h3>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <Input
                       label="Full Name"
-                      required
                       placeholder="Jane Doe"
-                      value={formData.name}
-                      onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                      {...register("name")}
+                      error={errors.name?.message}
                     />
                     <Input
                       label="Email Address"
                       type="email"
-                      required
                       placeholder="jane@example.com"
-                      value={formData.email}
-                      onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                      {...register("email")}
+                      error={errors.email?.message}
                     />
                   </div>
 
@@ -131,16 +152,15 @@ export const Contact: React.FC = () => {
                       label="Phone Number"
                       type="tel"
                       placeholder="+1 (555) 000-0000"
-                      value={formData.phone}
-                      onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+                      {...register("phone")}
+                      error={errors.phone?.message}
                     />
                     <div>
                       <label className="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1.5">
                         Topic of Inquiry
                       </label>
                       <select
-                        value={formData.subject}
-                        onChange={(e) => setFormData({ ...formData, subject: e.target.value })}
+                        {...register("subject")}
                         className="w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm text-slate-900 focus:outline-none focus:border-[#0F766E]"
                       >
                         <option value="Trip Inquiry">Custom Itinerary Planning</option>
@@ -156,13 +176,16 @@ export const Contact: React.FC = () => {
                       Tell Us About Your Travel Dreams
                     </label>
                     <textarea
-                      required
                       rows={5}
                       placeholder="Which destinations interest you? What dates and group size? Any special dietary or adventure preferences?"
-                      value={formData.message}
-                      onChange={(e) => setFormData({ ...formData, message: e.target.value })}
-                      className="w-full rounded-xl border border-slate-200 bg-white p-4 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#0F766E]"
+                      {...register("message")}
+                      className={`w-full rounded-xl border bg-white p-4 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#0F766E] ${
+                        errors.message ? "border-rose-400" : "border-slate-200"
+                      }`}
                     />
+                    {errors.message && (
+                      <p className="text-xs text-rose-500 mt-1">{errors.message.message}</p>
+                    )}
                   </div>
 
                   <Button type="submit" variant="primary" size="lg" className="w-full justify-center font-bold">

@@ -1,5 +1,8 @@
 import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import * as z from "zod";
 import { Compass, Lock, Mail, User, ArrowRight } from "lucide-react";
 import { useAuthStore } from "../../stores/useAuthStore";
 import { useToastStore } from "../../stores/useToastStore";
@@ -7,25 +10,42 @@ import { Input } from "../../components/common/Input";
 import { Button } from "../../components/common/Button";
 import { updateSEO } from "../../utils/seo";
 
+const registerSchema = z.object({
+  name: z.string().min(2, "Full name must be at least 2 characters"),
+  email: z.string().min(1, "Email is required").email("Please enter a valid email address"),
+  password: z.string().min(6, "Password must be at least 6 characters"),
+});
+
+type RegisterFormData = z.infer<typeof registerSchema>;
+
 export const Register: React.FC = () => {
-  const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
 
   const { register: registerUser } = useAuthStore();
   const { addToast } = useToastStore();
   const navigate = useNavigate();
 
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+  } = useForm<RegisterFormData>({
+    resolver: zodResolver(registerSchema),
+    defaultValues: {
+      name: "",
+      email: "",
+      password: "",
+    },
+  });
+
   React.useEffect(() => {
     updateSEO("Register Account | WanderLuxe", "Join WanderLuxe Society for exclusive travel benefits.");
   }, []);
 
-  const handleRegister = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const onSubmit = async (data: RegisterFormData) => {
     setLoading(true);
     try {
-      await registerUser(name, email, password);
+      await registerUser(data.name, data.email, data.password);
       addToast("Account created successfully! Welcome to WanderLuxe.", "success");
       navigate("/dashboard");
     } catch {
@@ -46,31 +66,29 @@ export const Register: React.FC = () => {
           <p className="text-xs text-slate-500">Save custom trips, track bookings, and access member rates.</p>
         </div>
 
-        <form onSubmit={handleRegister} className="space-y-4">
+        <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
           <Input
             label="Full Name"
-            required
             icon={<User className="w-4 h-4" />}
             placeholder="Jane Doe"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
+            {...register("name")}
+            error={errors.name?.message}
           />
           <Input
             label="Email Address"
             type="email"
-            required
             icon={<Mail className="w-4 h-4" />}
             placeholder="jane@example.com"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
+            {...register("email")}
+            error={errors.email?.message}
           />
           <Input
             label="Create Password"
             type="password"
-            required
             icon={<Lock className="w-4 h-4" />}
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
+            placeholder="••••••••"
+            {...register("password")}
+            error={errors.password?.message}
           />
 
           <Button type="submit" variant="primary" size="lg" isLoading={loading} className="w-full justify-center font-bold">

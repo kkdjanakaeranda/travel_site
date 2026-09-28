@@ -1,17 +1,37 @@
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import * as z from "zod";
 import { Compass, Mail, ArrowLeft, CheckCircle2 } from "lucide-react";
 import { Input } from "../../components/common/Input";
 import { Button } from "../../components/common/Button";
 import { useToastStore } from "../../stores/useToastStore";
 
+const forgotPasswordSchema = z.object({
+  email: z.string().min(1, "Email is required").email("Please enter a valid email address"),
+});
+
+type ForgotPasswordFormData = z.infer<typeof forgotPasswordSchema>;
+
 export const ForgotPassword: React.FC = () => {
-  const [email, setEmail] = useState("");
+  const [submittedEmail, setSubmittedEmail] = useState("");
   const [sent, setSent] = useState(false);
   const { addToast } = useToastStore();
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+  } = useForm<ForgotPasswordFormData>({
+    resolver: zodResolver(forgotPasswordSchema),
+    defaultValues: {
+      email: "",
+    },
+  });
+
+  const onSubmit = (data: ForgotPasswordFormData) => {
+    setSubmittedEmail(data.email);
     setSent(true);
     addToast("Password reset link sent to your email!", "success");
   };
@@ -31,21 +51,20 @@ export const ForgotPassword: React.FC = () => {
           <div className="text-center py-6 space-y-3">
             <CheckCircle2 className="w-12 h-12 text-[#0F766E] mx-auto" />
             <p className="text-sm font-bold text-slate-800">Check Your Inbox</p>
-            <p className="text-xs text-slate-500">We've dispatched recovery credentials to {email}.</p>
+            <p className="text-xs text-slate-500">We've dispatched recovery credentials to {submittedEmail}.</p>
             <Link to="/login" className="inline-block mt-4 text-xs font-bold text-[#0F766E] hover:underline">
               Return to Sign In
             </Link>
           </div>
         ) : (
-          <form onSubmit={handleSubmit} className="space-y-4">
+          <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
             <Input
               label="Email Address"
               type="email"
-              required
               icon={<Mail className="w-4 h-4" />}
               placeholder="jane@example.com"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
+              {...register("email")}
+              error={errors.email?.message}
             />
             <Button type="submit" variant="primary" size="lg" className="w-full justify-center font-bold">
               Send Reset Link

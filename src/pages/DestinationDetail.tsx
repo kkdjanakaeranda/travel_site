@@ -17,6 +17,7 @@ import { TourCard } from "../components/travel/TourCard";
 import { HotelCard } from "../components/travel/HotelCard";
 import { Button } from "../components/common/Button";
 import { LoadingSpinner } from "../components/common/LoadingSpinner";
+import { ImageWithFallback } from "../components/common/ImageWithFallback";
 import { formatPrice } from "../utils/formatters";
 import { updateSEO } from "../utils/seo";
 
@@ -63,7 +64,7 @@ export const DestinationDetail: React.FC = () => {
     <div className="pb-24">
       {/* Hero Showcase */}
       <div className="relative h-[65vh] min-h-[480px] overflow-hidden">
-        <img src={destination.image} alt={destination.name} className="w-full h-full object-cover" />
+        <ImageWithFallback src={destination.image} alt={destination.name} className="w-full h-full object-cover" />
         <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-black/50" />
 
         <div className="absolute inset-0 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col justify-end pb-12 text-white">

@@ -1,5 +1,8 @@
 import React, { useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import * as z from "zod";
 import { Compass, Lock, Mail, ArrowRight } from "lucide-react";
 import { useAuthStore } from "../../stores/useAuthStore";
 import { useToastStore } from "../../stores/useToastStore";
@@ -7,31 +10,43 @@ import { Input } from "../../components/common/Input";
 import { Button } from "../../components/common/Button";
 import { updateSEO } from "../../utils/seo";
 
+const loginSchema = z.object({
+  email: z.string().min(1, "Email is required").email("Please enter a valid email address"),
+  password: z.string().min(1, "Password is required"),
+});
+
+type LoginFormData = z.infer<typeof loginSchema>;
+
 export const Login: React.FC = () => {
   const [searchParams] = useSearchParams();
   const redirectUrl = searchParams.get("redirect") || "/dashboard";
 
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
 
   const { login } = useAuthStore();
   const { addToast } = useToastStore();
   const navigate = useNavigate();
 
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+  } = useForm<LoginFormData>({
+    resolver: zodResolver(loginSchema),
+    defaultValues: {
+      email: "",
+      password: "",
+    },
+  });
+
   React.useEffect(() => {
     updateSEO("Log In | WanderLuxe", "Access your bookings, wishlist, and custom journeys.");
   }, []);
 
-  const handleLogin = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!email || !password) {
-      addToast("Please enter both email and password.", "error");
-      return;
-    }
+  const onSubmit = async (data: LoginFormData) => {
     setLoading(true);
     try {
-      await login(email, password);
+      await login(data.email, data.password);
       addToast("Welcome back to WanderLuxe!", "success");
       navigate(redirectUrl);
     } catch {
@@ -52,14 +67,14 @@ export const Login: React.FC = () => {
           <p className="text-xs text-slate-500">Sign in to manage your journeys, bookings, and wishlist.</p>
         </div>
 
-        <form onSubmit={handleLogin} className="space-y-4">
+        <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
           <Input
             label="Email Address"
             type="email"
-            required
             icon={<Mail className="w-4 h-4" />}
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
+            placeholder="you@example.com"
+            {...register("email")}
+            error={errors.email?.message}
           />
 
           <div>
@@ -71,10 +86,10 @@ export const Login: React.FC = () => {
             </div>
             <Input
               type="password"
-              required
               icon={<Lock className="w-4 h-4" />}
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
+              placeholder="••••••••"
+              {...register("password")}
+              error={errors.password?.message}
             />
           </div>
 

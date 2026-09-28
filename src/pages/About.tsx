@@ -2,6 +2,7 @@ import React, { useEffect } from "react";
 import { Link } from "react-router-dom";
 import { Compass, Award, ShieldCheck, HeartHandshake, ArrowRight, Star } from "lucide-react";
 import { Button } from "../components/common/Button";
+import { ImageWithFallback } from "../components/common/ImageWithFallback";
 import { updateSEO } from "../utils/seo";
 
 export const About: React.FC = () => {
@@ -56,7 +57,7 @@ export const About: React.FC = () => {
             </p>
           </div>
           <div className="aspect-[4/3] rounded-3xl overflow-hidden shadow-soft-xl">
-            <img src="https://images.unsplash.com/photo-1546708973-b339540b5162?auto=format&fit=crop&w=1200&q=80" alt="Ceylon hill country" className="w-full h-full object-cover" />
+            <ImageWithFallback src="https://images.unsplash.com/photo-1546708973-b339540b5162?auto=format&fit=crop&w=1200&q=80" alt="Ceylon hill country" className="w-full h-full object-cover" />
           </div>
         </div>
 
@@ -104,7 +105,9 @@ export const About: React.FC = () => {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
             {team.map((m, i) => (
               <div key={i} className="bg-white rounded-3xl p-6 border border-slate-200/80 shadow-soft-sm text-center space-y-3">
-                <img src={m.img} alt={m.name} className="w-24 h-24 rounded-full object-cover mx-auto border-4 border-teal-50 shadow-soft-sm" />
+                <div className="w-24 h-24 rounded-full overflow-hidden mx-auto border-4 border-teal-50 shadow-soft-sm">
+                  <ImageWithFallback src={m.img} alt={m.name} className="w-full h-full object-cover" />
+                </div>
                 <h4 className="text-base font-bold text-slate-900">{m.name}</h4>
                 <p className="text-xs font-semibold text-[#0F766E]">{m.role}</p>
                 <p className="text-xs text-slate-500 leading-relaxed">{m.bio}</p>

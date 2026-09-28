@@ -5,6 +5,7 @@ import { blogService } from "../services/blogService";
 import { Blog } from "../types";
 import { formatDate } from "../utils/formatters";
 import { LoadingSpinner } from "../components/common/LoadingSpinner";
+import { ImageWithFallback } from "../components/common/ImageWithFallback";
 import { NewsletterSection } from "../components/sections/NewsletterSection";
 import { useToastStore } from "../stores/useToastStore";
 import { updateSEO } from "../utils/seo";
@@ -64,7 +65,9 @@ export const BlogDetail: React.FC = () => {
 
         <div className="flex flex-wrap items-center justify-between gap-4 py-4 border-y border-slate-200/80 text-xs text-slate-500">
           <div className="flex items-center gap-3">
-            <img src={blog.author.avatar} alt={blog.author.name} className="w-10 h-10 rounded-full object-cover" />
+            <div className="w-10 h-10 rounded-full overflow-hidden shrink-0">
+              <ImageWithFallback src={blog.author.avatar} alt={blog.author.name} className="w-full h-full object-cover" />
+            </div>
             <div>
               <p className="font-bold text-slate-900">{blog.author.name}</p>
               <p className="text-slate-400">{blog.author.role}</p>
@@ -84,7 +87,7 @@ export const BlogDetail: React.FC = () => {
       {/* Main Image */}
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 mb-12">
         <div className="aspect-[16/9] rounded-3xl overflow-hidden shadow-soft-md">
-          <img src={blog.image} alt={blog.title} className="w-full h-full object-cover" />
+          <ImageWithFallback src={blog.image} alt={blog.title} className="w-full h-full object-cover" />
         </div>
       </div>
 

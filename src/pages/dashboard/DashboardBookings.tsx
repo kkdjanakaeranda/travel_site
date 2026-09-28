@@ -7,6 +7,7 @@ import { formatPrice } from "../../utils/formatters";
 import { Button } from "../../components/common/Button";
 import { LoadingSpinner } from "../../components/common/LoadingSpinner";
 import { EmptyState } from "../../components/common/EmptyState";
+import { ImageWithFallback } from "../../components/common/ImageWithFallback";
 import { useAuthStore } from "../../stores/useAuthStore";
 import { useToastStore } from "../../stores/useToastStore";
 
@@ -69,7 +70,9 @@ export const DashboardBookings: React.FC = () => {
             className="bg-white rounded-3xl p-6 border border-slate-200/80 shadow-soft-sm flex flex-col md:flex-row items-center gap-6 justify-between"
           >
             <div className="flex flex-col sm:flex-row items-center gap-5 text-center sm:text-left w-full md:w-auto">
-              <img src={b.tourImage} alt={b.tourTitle} className="w-24 h-24 rounded-2xl object-cover shrink-0" />
+              <div className="w-24 h-24 rounded-2xl overflow-hidden shrink-0">
+                <ImageWithFallback src={b.tourImage} alt={b.tourTitle} className="w-full h-full object-cover" />
+              </div>
               <div className="space-y-1">
                 <div className="flex items-center gap-2 justify-center sm:justify-start">
                   <span className="font-mono text-xs font-bold text-slate-400">{b.bookingNumber}</span>
