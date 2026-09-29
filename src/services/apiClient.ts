@@ -20,9 +20,23 @@ try {
 }
 
 let inMemoryToken: string | null = null;
+try {
+  inMemoryToken = sessionStorage.getItem("wanderluxe_session_token");
+} catch {
+  // Storage unavailable
+}
 
 export function setAuthToken(token: string | null) {
   inMemoryToken = token;
+  try {
+    if (token) {
+      sessionStorage.setItem("wanderluxe_session_token", token);
+    } else {
+      sessionStorage.removeItem("wanderluxe_session_token");
+    }
+  } catch {
+    // Storage unavailable
+  }
 }
 
 function getAuthHeader(): Record<string, string> {

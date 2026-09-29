@@ -18,10 +18,34 @@ import { PORT, CORS_ORIGIN } from "./config.js";
 
 const app = express();
 
+// Trust reverse proxy (Railway, Vercel, Render) for secure cookies over HTTPS
+app.set("trust proxy", 1);
+
+// Parse allowed origins from environment
+const rawOrigins = CORS_ORIGIN ? CORS_ORIGIN.split(",").map((o) => o.trim().replace(/\/$/, "")) : [];
+const defaultOrigins = [
+  "http://localhost:5173",
+  "http://127.0.0.1:5173",
+  "http://localhost:3000",
+];
+const allowedOrigins = Array.from(new Set([...rawOrigins, ...defaultOrigins]));
+
 // Middleware
 app.use(
   cors({
-    origin: [CORS_ORIGIN, "http://localhost:5173", "http://127.0.0.1:5173", "http://localhost:3000"],
+    origin: (origin, callback) => {
+      // Allow requests with no origin (e.g. mobile apps, curl, server-to-server)
+      if (!origin) return callback(null, true);
+      const normalized = origin.replace(/\/$/, "");
+      if (
+        allowedOrigins.includes(normalized) ||
+        normalized.endsWith(".vercel.app") ||
+        process.env.NODE_ENV !== "production"
+      ) {
+        return callback(null, true);
+      }
+      return callback(new Error(`Origin ${origin} not allowed by CORS`));
+    },
     credentials: true,
   })
 );
